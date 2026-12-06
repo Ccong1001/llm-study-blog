@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh" dir="ltr"><head><title>阶段 4 · 大模型后训练</title><meta charset="utf-8"/><link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin="anonymous"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="og:site_name" content="大模型学习笔记"/><meta property="og:title" content="阶段 4 · 大模型后训练"/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="阶段 4 · 大模型后训练"/><meta name="twitter:description" content="建议时长：2 周 学习主线：全流程对齐与偏好优化（Pretrain → SFT → DPO / RLHF） → 推理 RL 与进阶算法（GRPO / DAPO / GSPO / Search-R1） → 大模型系统化 Benchmark 评测 一、本阶段本地笔记与面试总库导航 编号本地学习笔记 / 代码路径核心内容对应面试专题（notes/interview/）01s04-01 全流程对齐与DPO推导Pretrain → SFT → DPO / RLHF 数据演进、RLAIF、DPO 闭式最优解推导与离线分布偏移q03-01 ChatGPT训练与RLHF-PPO-RM、q03-05 DPO直..."/><meta property="og:description" content="建议时长：2 周 学习主线：全流程对齐与偏好优化（Pretrain → SFT → DPO / RLHF） → 推理 RL 与进阶算法（GRPO / DAPO / GSPO / Search-R1） → 大模型系统化 Benchmark 评测 一、本阶段本地笔记与面试总库导航 编号本地学习笔记 / 代码路径核心内容对应面试专题（notes/interview/）01s04-01 全流程对齐与DPO推导Pretrain → SFT → DPO / RLHF 数据演进、RLAIF、DPO 闭式最优解推导与离线分布偏移q03-01 ChatGPT训练与RLHF-PPO-RM、q03-05 DPO直..."/><meta property="og:image:alt" content="建议时长：2 周 学习主线：全流程对齐与偏好优化（Pretrain → SFT → DPO / RLHF） → 推理 RL 与进阶算法（GRPO / DAPO / GSPO / Search-R1） → 大模型系统化 Benchmark 评测 一、本阶段本地笔记与面试总库导航 编号本地学习笔记 / 代码路径核心内容对应面试专题（notes/interview/）01s04-01 全流程对齐与DPO推导Pretrain → SFT → DPO / RLHF 数据演进、RLAIF、DPO 闭式最优解推导与离线分布偏移q03-01 ChatGPT训练与RLHF-PPO-RM、q03-05 DPO直..."/><meta property="og:image" content="https://ccong1001.github.io/llm-study-blog/static/og-image.png"/><meta property="og:image:url" content="https://ccong1001.github.io/llm-study-blog/static/og-image.png"/><meta name="twitter:image" content="https://ccong1001.github.io/llm-study-blog/static/og-image.png"/><meta property="og:image:type" content="image/.png"/><meta property="twitter:domain" content="ccong1001.github.io/llm-study-blog"/><meta property="og:url" content="https://ccong1001.github.io/llm-study-blog/系统学习笔记/stage4-post-training/index"/><meta property="twitter:url" content="https://ccong1001.github.io/llm-study-blog/系统学习笔记/stage4-post-training/index"/><link rel="icon" href="../../static/icon.png"/><meta name="description" content="建议时长：2 周 学习主线：全流程对齐与偏好优化（Pretrain → SFT → DPO / RLHF） → 推理 RL 与进阶算法（GRPO / DAPO / GSPO / Search-R1） → 大模型系统化 Benchmark 评测 一、本阶段本地笔记与面试总库导航 编号本地学习笔记 / 代码路径核心内容对应面试专题（notes/interview/）01s04-01 全流程对齐与DPO推导Pretrain → SFT → DPO / RLHF 数据演进、RLAIF、DPO 闭式最优解推导与离线分布偏移q03-01 ChatGPT训练与RLHF-PPO-RM、q03-05 DPO直..."/><meta name="generator" content="Quartz"/><link href="../../index.css" rel="stylesheet" type="text/css" spa-preserve/><style>.expand-button {
+  position: absolute;
+  display: flex;
+  float: right;
+  padding: 0.4rem;
+  margin: 0.3rem;
+  right: 0;
+  color: var(--gray);
+  border-color: var(--dark);
+  background-color: var(--light);
+  border: 1px solid;
+  border-radius: 5px;
+  opacity: 0;
+  transition: 0.2s;
+}
+.expand-button > svg {
+  fill: var(--light);
+  filter: contrast(0.3);
+}
+.expand-button:hover {
+  cursor: pointer;
+  border-color: var(--secondary);
+}
+.expand-button:focus {
+  outline: 0;
+}
+
+pre:hover > .expand-button {
+  opacity: 1;
+  transition: 0.2s;
+}
+
+#mermaid-container {
+  position: fixed;
+  contain: layout;
+  z-index: 999;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: none;
+  backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.5);
+}
+#mermaid-container.active {
+  display: inline-block;
+}
+#mermaid-container > #mermaid-space {
+  border: 1px solid var(--lightgray);
+  background-color: var(--light);
+  border-radius: 5px;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  height: 80vh;
+  width: 80vw;
+  overflow: hidden;
+}
+#mermaid-container > #mermaid-space > .mermaid-content {
+  padding: 2rem;
+  position: relative;
+  transform-origin: 0 0;
+  transition: transform 0.1s ease;
+  overflow: visible;
+  min-height: 200px;
+  min-width: 200px;
+}
+#mermaid-container > #mermaid-space > .mermaid-content pre {
+  margin: 0;
+  border: none;
+}
+#mermaid-container > #mermaid-space > .mermaid-content svg {
+  max-width: none;
+  height: auto;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  background: var(--light);
+  border: 1px solid var(--lightgray);
+  border-radius: 6px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  z-index: 2;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--lightgray);
+  background: var(--light);
+  color: var(--dark);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+  font-family: var(--bodyFont);
+  transition: all 0.2s ease;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:hover {
+  background: var(--lightgray);
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:active {
+  transform: translateY(1px);
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:nth-child(2) {
+  width: auto;
+  padding: 0 12px;
+  font-size: 14px;
+}
+/*# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VSb290IjoiL1ZvbHVtZXMvQVBGUy93b3Jrc3BhY2UvbGxtL2Jsb2cvLnF1YXJ0ei9xdWFydHovY29tcG9uZW50cy9zdHlsZXMiLCJzb3VyY2VzIjpbIm1lcm1haWQuaW5saW5lLnNjc3MiXSwibmFtZXMiOltdLCJtYXBwaW5ncyI6IkFBQUE7RUFDRTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTs7QUFFQTtFQUNFO0VBQ0E7O0FBR0Y7RUFDRTtFQUNBOztBQUdGO0VBQ0U7OztBQUtGO0VBQ0U7RUFDQTs7O0FBSUo7RUFDRTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBOztBQUVBO0VBQ0U7O0FBR0Y7RUFDRTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTs7QUFFQTtFQUNFO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBOztBQUVBO0VBQ0U7RUFDQTs7QUFHRjtFQUNFO0VBQ0E7O0FBSUo7RUFDRTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBOztBQUVBO0VBQ0U7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTs7QUFFQTtFQUNFOztBQUdGO0VBQ0U7O0FBSUY7RUFDRTtFQUNBO0VBQ0EiLCJzb3VyY2VzQ29udGVudCI6WyIuZXhwYW5kLWJ1dHRvbiB7XG4gIHBvc2l0aW9uOiBhYnNvbHV0ZTtcbiAgZGlzcGxheTogZmxleDtcbiAgZmxvYXQ6IHJpZ2h0O1xuICBwYWRkaW5nOiAwLjRyZW07XG4gIG1hcmdpbjogMC4zcmVtO1xuICByaWdodDogMDsgLy8gTk9URTogcmlnaHQgd2lsbCBiZSBzZXQgaW4gbWVybWFpZC5pbmxpbmUudHNcbiAgY29sb3I6IHZhcigtLWdyYXkpO1xuICBib3JkZXItY29sb3I6IHZhcigtLWRhcmspO1xuICBiYWNrZ3JvdW5kLWNvbG9yOiB2YXIoLS1saWdodCk7XG4gIGJvcmRlcjogMXB4IHNvbGlkO1xuICBib3JkZXItcmFkaXVzOiA1cHg7XG4gIG9wYWNpdHk6IDA7XG4gIHRyYW5zaXRpb246IDAuMnM7XG5cbiAgJiA+IHN2ZyB7XG4gICAgZmlsbDogdmFyKC0tbGlnaHQpO1xuICAgIGZpbHRlcjogY29udHJhc3QoMC4zKTtcbiAgfVxuXG4gICY6aG92ZXIge1xuICAgIGN1cnNvcjogcG9pbnRlcjtcbiAgICBib3JkZXItY29sb3I6IHZhcigtLXNlY29uZGFyeSk7XG4gIH1cblxuICAmOmZvY3VzIHtcbiAgICBvdXRsaW5lOiAwO1xuICB9XG59XG5cbnByZSB7XG4gICY6aG92ZXIgPiAuZXhwYW5kLWJ1dHRvbiB7XG4gICAgb3BhY2l0eTogMTtcbiAgICB0cmFuc2l0aW9uOiAwLjJzO1xuICB9XG59XG5cbiNtZXJtYWlkLWNvbnRhaW5lciB7XG4gIHBvc2l0aW9uOiBmaXhlZDtcbiAgY29udGFpbjogbGF5b3V0O1xuICB6LWluZGV4OiA5OTk7XG4gIGxlZnQ6IDA7XG4gIHRvcDogMDtcbiAgd2lkdGg6IDEwMHZ3O1xuICBoZWlnaHQ6IDEwMHZoO1xuICBvdmVyZmxvdzogaGlkZGVuO1xuICBkaXNwbGF5OiBub25lO1xuICBiYWNrZHJvcC1maWx0ZXI6IGJsdXIoNHB4KTtcbiAgYmFja2dyb3VuZDogcmdiYSgwLCAwLCAwLCAwLjUpO1xuXG4gICYuYWN0aXZlIHtcbiAgICBkaXNwbGF5OiBpbmxpbmUtYmxvY2s7XG4gIH1cblxuICAmID4gI21lcm1haWQtc3BhY2Uge1xuICAgIGJvcmRlcjogMXB4IHNvbGlkIHZhcigtLWxpZ2h0Z3JheSk7XG4gICAgYmFja2dyb3VuZC1jb2xvcjogdmFyKC0tbGlnaHQpO1xuICAgIGJvcmRlci1yYWRpdXM6IDVweDtcbiAgICBwb3NpdGlvbjogZml4ZWQ7XG4gICAgdG9wOiA1MCU7XG4gICAgbGVmdDogNTAlO1xuICAgIHRyYW5zZm9ybTogdHJhbnNsYXRlKC01MCUsIC01MCUpO1xuICAgIGhlaWdodDogODB2aDtcbiAgICB3aWR0aDogODB2dztcbiAgICBvdmVyZmxvdzogaGlkZGVuO1xuXG4gICAgJiA+IC5tZXJtYWlkLWNvbnRlbnQge1xuICAgICAgcGFkZGluZzogMnJlbTtcbiAgICAgIHBvc2l0aW9uOiByZWxhdGl2ZTtcbiAgICAgIHRyYW5zZm9ybS1vcmlnaW46IDAgMDtcbiAgICAgIHRyYW5zaXRpb246IHRyYW5zZm9ybSAwLjFzIGVhc2U7XG4gICAgICBvdmVyZmxvdzogdmlzaWJsZTtcbiAgICAgIG1pbi1oZWlnaHQ6IDIwMHB4O1xuICAgICAgbWluLXdpZHRoOiAyMDBweDtcblxuICAgICAgcHJlIHtcbiAgICAgICAgbWFyZ2luOiAwO1xuICAgICAgICBib3JkZXI6IG5vbmU7XG4gICAgICB9XG5cbiAgICAgIHN2ZyB7XG4gICAgICAgIG1heC13aWR0aDogbm9uZTtcbiAgICAgICAgaGVpZ2h0OiBhdXRvO1xuICAgICAgfVxuICAgIH1cblxuICAgICYgPiAubWVybWFpZC1jb250cm9scyB7XG4gICAgICBwb3NpdGlvbjogYWJzb2x1dGU7XG4gICAgICBib3R0b206IDIwcHg7XG4gICAgICByaWdodDogMjBweDtcbiAgICAgIGRpc3BsYXk6IGZsZXg7XG4gICAgICBnYXA6IDhweDtcbiAgICAgIHBhZGRpbmc6IDhweDtcbiAgICAgIGJhY2tncm91bmQ6IHZhcigtLWxpZ2h0KTtcbiAgICAgIGJvcmRlcjogMXB4IHNvbGlkIHZhcigtLWxpZ2h0Z3JheSk7XG4gICAgICBib3JkZXItcmFkaXVzOiA2cHg7XG4gICAgICBib3gtc2hhZG93OiAwIDJweCA0cHggcmdiYSgwLCAwLCAwLCAwLjEpO1xuICAgICAgei1pbmRleDogMjtcblxuICAgICAgLm1lcm1haWQtY29udHJvbC1idXR0b24ge1xuICAgICAgICBkaXNwbGF5OiBmbGV4O1xuICAgICAgICBhbGlnbi1pdGVtczogY2VudGVyO1xuICAgICAgICBqdXN0aWZ5LWNvbnRlbnQ6IGNlbnRlcjtcbiAgICAgICAgd2lkdGg6IDMycHg7XG4gICAgICAgIGhlaWdodDogMzJweDtcbiAgICAgICAgcGFkZGluZzogMDtcbiAgICAgICAgYm9yZGVyOiAxcHggc29saWQgdmFyKC0tbGlnaHRncmF5KTtcbiAgICAgICAgYmFja2dyb3VuZDogdmFyKC0tbGlnaHQpO1xuICAgICAgICBjb2xvcjogdmFyKC0tZGFyayk7XG4gICAgICAgIGJvcmRlci1yYWRpdXM6IDRweDtcbiAgICAgICAgY3Vyc29yOiBwb2ludGVyO1xuICAgICAgICBmb250LXNpemU6IDE2cHg7XG4gICAgICAgIGZvbnQtZmFtaWx5OiB2YXIoLS1ib2R5Rm9udCk7XG4gICAgICAgIHRyYW5zaXRpb246IGFsbCAwLjJzIGVhc2U7XG5cbiAgICAgICAgJjpob3ZlciB7XG4gICAgICAgICAgYmFja2dyb3VuZDogdmFyKC0tbGlnaHRncmF5KTtcbiAgICAgICAgfVxuXG4gICAgICAgICY6YWN0aXZlIHtcbiAgICAgICAgICB0cmFuc2Zvcm06IHRyYW5zbGF0ZVkoMXB4KTtcbiAgICAgICAgfVxuXG4gICAgICAgIC8vIFN0eWxlIHRoZSByZXNldCBidXR0b24gZGlmZmVyZW50bHlcbiAgICAgICAgJjpudGgtY2hpbGQoMikge1xuICAgICAgICAgIHdpZHRoOiBhdXRvO1xuICAgICAgICAgIHBhZGRpbmc6IDAgMTJweDtcbiAgICAgICAgICBmb250LXNpemU6IDE0cHg7XG4gICAgICAgIH1cbiAgICAgIH1cbiAgICB9XG4gIH1cbn1cbiJdfQ== */</style><script src="../../prescript.js" type="application/javascript" spa-preserve></script><script type="application/javascript" spa-preserve>const fetchData = fetch("../../static/contentIndex.json").then(data => data.json())</script></head><body data-slug="系统学习笔记/stage4-post-training/index"><div id="quartz-root" class="page"><div id="quartz-body"><div class="left sidebar"><h2 class="page-title"><a href="../..">大模型学习笔记</a></h2><div class="spacer mobile-only"></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 1rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search"><button class="search-button"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>搜索</p></button><div class="search-container"><div class="search-space"><input autocomplete="off" class="search-bar" name="search" type="text" aria-label="搜索些什么" placeholder="搜索些什么"/><div class="search-layout" data-preview="true"></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="暗色模式"><title>暗色模式</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="亮色模式"><title>亮色模式</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div></div><div class="explorer" data-behavior="link" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sortFn&quot;:&quot;(a,b)=>!a.isFolder&amp;&amp;!b.isFolder||a.isFolder&amp;&amp;b.isFolder?a.displayName.localeCompare(b.displayName,void 0,{numeric:!0,sensitivity:\&quot;base\&quot;}):!a.isFolder&amp;&amp;b.isFolder?1:-1&quot;,&quot;filterFn&quot;:&quot;node=>node.slugSegment!==\&quot;tags\&quot;&quot;,&quot;mapFn&quot;:&quot;node=>node&quot;}"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-9"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>探索</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-9" class="explorer-content" aria-expanded="false" role="group"><ul class="explorer-ul overflow" id="list-3"><li class="overflow-end"></li></ul></div><template id="template-file"><li><a href="#"></a></li></template><template id="template-folder"><li><div class="folder-container"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="folder-icon"><polyline points="6 9 12 15 18 9"></polyline></svg><div><button class="folder-button"><span class="folder-title"></span></button></div></div><div class="folder-outer"><ul class="content"></ul></div></li></template></div></div><div class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs"><div class="breadcrumb-element"><a href="../../">Home</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../系统学习笔记/">系统学习笔记</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>阶段 4 · 大模型后训练</a></div></nav><h1 class="article-title">阶段 4 · 大模型后训练</h1><p show-comma="true" class="content-meta"><time datetime="2026-12-06T03:53:29.563Z">2026年12月06日</time><span>11分钟阅读</span></p></div></div><div class="popover-hint"><article class><ul>
+<li>建议时长：2 周</li>
+<li>学习主线：全流程对齐与偏好优化（Pretrain → SFT → DPO / RLHF） → 推理 RL 与进阶算法（GRPO / DAPO / GSPO / Search-R1） → 大模型系统化 Benchmark 评测</li>
+</ul>
+<hr/>
+<h2 id="一本阶段本地笔记与面试总库导航">一、本阶段本地笔记与面试总库导航<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#一本阶段本地笔记与面试总库导航" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th>编号</th><th>本地学习笔记 / 代码路径</th><th>核心内容</th><th>对应面试专题（notes/interview/）</th></tr></thead><tbody><tr><td>01</td><td><a href="./s04-01-全流程对齐与DPO推导" class="internal alias" data-slug="系统学习笔记/stage4-post-training/s04-01-全流程对齐与DPO推导">s04-01 全流程对齐与DPO推导</a></td><td>Pretrain → SFT → DPO / RLHF 数据演进、RLAIF、DPO 闭式最优解推导与离线分布偏移</td><td><a href="../../面试专题/03-后训练与强化学习/q03-01-ChatGPT训练与RLHF-PPO-RM" class="internal alias" data-slug="面试专题/03-后训练与强化学习/q03-01-ChatGPT训练与RLHF-PPO-RM">q03-01 ChatGPT训练与RLHF-PPO-RM</a>、<a href="../../面试专题/03-后训练与强化学习/q03-05-DPO直接偏好优化算法" class="internal alias" data-slug="面试专题/03-后训练与强化学习/q03-05-DPO直接偏好优化算法">q03-05 DPO直接偏好优化算法</a></td></tr><tr><td>02</td><td><a href="./s04-02-GRPO进阶-DAPO与GSPO" class="internal alias" data-slug="系统学习笔记/stage4-post-training/s04-02-GRPO进阶-DAPO与GSPO">s04-02 GRPO进阶-DAPO与GSPO</a></td><td>策略选型、GRPO/DAPO 与 GSPO 的比率和归约、训练诊断、防 Reward Hacking</td><td><a href="../../面试专题/03-后训练与强化学习/q03-02-强化学习演进-从PPO到GRPO" class="internal alias" data-slug="面试专题/03-后训练与强化学习/q03-02-强化学习演进-从PPO到GRPO">q03-02 强化学习演进-从PPO到GRPO</a>、<a href="../../面试专题/03-后训练与强化学习/q03-03-DAPO的技术创新" class="internal alias" data-slug="面试专题/03-后训练与强化学习/q03-03-DAPO的技术创新">q03-03 DAPO的技术创新</a>、<a href="../../面试专题/03-后训练与强化学习/q03-04-GSPO的技术创新" class="internal alias" data-slug="面试专题/03-后训练与强化学习/q03-04-GSPO的技术创新">q03-04 GSPO的技术创新</a>、<a href="../../面试专题/07-ML-Coding与Debug/q07-02-Transformer与RL高频Debug清单" class="internal alias" data-slug="面试专题/07-ML-Coding与Debug/q07-02-Transformer与RL高频Debug清单">q07-02 Transformer与RL高频Debug清单</a></td></tr><tr><td>03</td><td><a href="./s04-03-DeepSeek-R1与Agentic-RL" class="internal alias" data-slug="系统学习笔记/stage4-post-training/s04-03-DeepSeek-R1与Agentic-RL">s04-03 DeepSeek-R1与Agentic-RL</a></td><td>R1 四阶段权重与数据流、Search-R1 观测 token mask、Agentic RL 案例</td><td><a href="../../面试专题/03-后训练与强化学习/q03-06-DeepSeek-R1与Search-R1" class="internal alias" data-slug="面试专题/03-后训练与强化学习/q03-06-DeepSeek-R1与Search-R1">q03-06 DeepSeek-R1与Search-R1</a></td></tr><tr><td>04</td><td><a href="./s04-04-Benchmark自动化评测实践" class="internal alias" data-slug="系统学习笔记/stage4-post-training/s04-04-Benchmark自动化评测实践">s04-04 Benchmark自动化评测实践</a></td><td>任务 YAML、Loglikelihood / Generate、四榜单协议与回归评测</td><td><a href="../../面试专题/03-后训练与强化学习/q03-01-ChatGPT训练与RLHF-PPO-RM" class="internal alias" data-slug="面试专题/03-后训练与强化学习/q03-01-ChatGPT训练与RLHF-PPO-RM">q03-01 ChatGPT训练与RLHF-PPO-RM</a></td></tr></tbody></table></div>
+<hr/>
+<h2 id="二学习路径实操要点与参考资料">二、学习路径、实操要点与参考资料<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#二学习路径实操要点与参考资料" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<h3 id="模块-1全流程对齐与偏好优化sft--dpo--rlhf--rlaif45-天">模块 1：全流程对齐与偏好优化（SFT / DPO / RLHF / RLAIF）（4～5 天）<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#模块-1全流程对齐与偏好优化sft--dpo--rlhf--rlaif45-天" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<ul>
+<li><strong>必学重点与达成效果</strong>：打通 Pretrain → SFT → DPO / RLHF 训练全链路，掌握各阶段数据形态与训练目标差异、DPO 从 KL 约束最优解推导隐式奖励的数学过程、PPO 与 DPO 的采样效率与分布偏移权衡，以及 RLAIF 合成偏好机制；达到能推导 DPO 损失函数并分析离线过拟合与隐式挤压效应的水平。</li>
+<li><strong>学习与实操要点</strong>：
+<ul>
+<li>先学习吴恩达后训练课程，梳理 SFT、DPO 的数据构造与训练技巧，以及在线强化学习基础范式；</li>
+<li>对照同一 MiniMind 版本的预训练、SFT、DPO 与 GRPO 脚本。学习指导所引用的历史版本用于核对数据格式。当前仓库移除了独立的 train_reason.py，阅读时参照模板和思考开关。DPO 与 GRPO 从各自配置指定的 checkpoint 初始化。</li>
+<li>对照 <code>minimind</code> 历史 commit 中的 <code>data_process.py</code> 逐行核对各阶段数据构造格式，将模型源码与架构图一一对应，并在每个阶段训完后执行推理评测对比阶段增益。</li>
+</ul>
+</li>
+<li><strong>本地笔记</strong>：<a href="./s04-01-全流程对齐与DPO推导" class="internal alias" data-slug="系统学习笔记/stage4-post-training/s04-01-全流程对齐与DPO推导">s04-01</a></li>
+<li><strong>外部资料与参考代码</strong>：
+<ul>
+<li>吴恩达后训练课程（SFT / DPO / 在线 RL）：<a href="https://www.bilibili.com/video/BV1CQ8jz2EVu" class="external">Bilibili 视频<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></li>
+<li>轻量全流程实战（MiniMind）：<a href="https://github.com/jingyaogong/minimind" class="external">jingyaogong/minimind (GitHub)<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> ｜ 含 <code>data_process.py</code> 的历史版本：<a href="https://github.com/jingyaogong/minimind/tree/6e9cd28ef9b34a0a10afbdf6f59e65cb6e628efb" class="external">minimind 历史 commit<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></li>
+</ul>
+</li>
+</ul>
+<h3 id="模块-2推理-rlgrpo-进阶与-agentic-rl56-天">模块 2：推理 RL、GRPO 进阶与 Agentic RL（5～6 天）<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#模块-2推理-rlgrpo-进阶与-agentic-rl56-天" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<ul>
+<li><strong>必学重点与达成效果</strong>：掌握 Policy-Based 相比 Value-Based 更适配大词表 LLM 的原因、PPO / GRPO 训练曲线诊断六大指标、DAPO（Clip-Higher、Dynamic Sampling、Token-Level Loss、Overlong Reward Shaping）与 GSPO（序列级重要性采样适配 MoE）改进机制、系统防范 Reward Hacking 五项措施，以及 DeepSeek-R1 四阶段流程与 Search-R1 检索 Token Masking 机制。</li>
+<li><strong>学习与实操要点</strong>：
+<ul>
+<li>完成 <code>walkinglabs</code> 第 10 章 Agentic RL 教程后，按阿里通义 WebAgent 演进脉络（<code>WebWalker</code> → <code>WebDancer</code> → <code>WebSailor</code> → <code>WebShaper</code> → <code>DeepResearch</code>）通读论文，重点提炼数据构建与训练管线思路；</li>
+<li>精读 <code>Search-R1</code> 论文与源码，掌握模型如何在推理链中自主输出 <code>&lt;search></code> 触发检索并将 <code>&lt;information></code> 片段屏蔽出策略梯度损失；</li>
+<li>若具备 8×A100 算力可复现 <code>TinyZero</code>（<code>Qwen2.5-3B</code> Countdown 推理任务）与 <code>DeepAnalyze</code>（多格式数据科学 RL 智能体），算力不足时重点精读其轨迹采样与奖励设计源码。</li>
+</ul>
+</li>
+<li><strong>本地笔记</strong>：<a href="./s04-02-GRPO进阶-DAPO与GSPO" class="internal alias" data-slug="系统学习笔记/stage4-post-training/s04-02-GRPO进阶-DAPO与GSPO">s04-02</a>、<a href="./s04-03-DeepSeek-R1与Agentic-RL" class="internal alias" data-slug="系统学习笔记/stage4-post-training/s04-03-DeepSeek-R1与Agentic-RL">s04-03</a></li>
+<li><strong>外部资料与参考代码</strong>：
+<ul>
+<li>Agentic RL 入门教材（第 10 章）：<a href="https://walkinglabs.github.io/hands-on-modern-rl/preface/intro" class="external">Hands-on Modern RL (walkinglabs)<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></li>
+<li>WebAgent / DeepResearch：<a href="https://github.com/Alibaba-NLP/DeepResearch" class="external">Alibaba-NLP/DeepResearch (GitHub)<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></li>
+<li>RAG + RL（Search-R1）：<a href="https://arxiv.org/abs/2503.09516" class="external">arXiv:2503.09516<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> ｜ <a href="https://github.com/PeterGriffinJin/Search-R1" class="external">PeterGriffinJin/Search-R1 (GitHub)<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></li>
+<li>延伸参考：<a href="https://github.com/RUCAIBox/R1-Searcher" class="external">R1-Searcher<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> / <a href="https://github.com/GAIR-NLP/DeepResearcher" class="external">DeepResearcher<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> / <a href="https://github.com/moonshotai/Kimi-Researcher" class="external">Kimi-Researcher<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></li>
+<li>复现 DeepSeek-Zero 与数据科学 RL：<a href="https://github.com/Jiayi-Pan/TinyZero" class="external">Jiayi-Pan/TinyZero (GitHub)<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> ｜ <a href="https://github.com/ruc-datalab/DeepAnalyze" class="external">ruc-datalab/DeepAnalyze (GitHub)<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></li>
+</ul>
+</li>
+</ul>
+<h3 id="模块-3大模型系统化评测benchmark-evaluation34-天">模块 3：大模型系统化评测（Benchmark Evaluation）（3～4 天）<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#模块-3大模型系统化评测benchmark-evaluation34-天" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<ul>
+<li><strong>必学重点与达成效果</strong>：理解 <code>lm-evaluation-harness</code> 的两种核心评估模式（Loglikelihood 选项概率比较 vs Generate-until 自由生成解析）、Few-shot 模板敏感度控制，以及通用能力防退化回归评测与错例分桶归因方法；能够独立运行多榜单评测脚本并输出对比分析报告。</li>
+<li><strong>学习与实操要点</strong>：
+<ul>
+<li>对照评测脚本核查选择题（Loglikelihood 归一化方式）与开放生成题（正则抽取与精确匹配）的算分逻辑差异；</li>
+<li>在微调或后训练模型上线前，结合通用榜单与垂类反事实测试用例检验是否出现对齐税或基础能力退化。</li>
+</ul>
+</li>
+<li><strong>本地笔记</strong>：<a href="./s04-04-Benchmark自动化评测实践" class="internal alias" data-slug="系统学习笔记/stage4-post-training/s04-04-Benchmark自动化评测实践">s04-04</a></li>
+</ul>
+<hr/>
+<h2 id="三实战作业基于-lm-evaluation-harness-的大模型-benchmark-评测">三、实战作业：基于 <code>lm-evaluation-harness</code> 的大模型 Benchmark 评测<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#三实战作业基于-lm-evaluation-harness-的大模型-benchmark-评测" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<ul>
+<li><strong>任务目标</strong>：使用 <code>lm-evaluation-harness</code> 对 <code>MiniMind</code> 与 <code>Qwen2.5-7B-Instruct</code> 进行多基准自动化评测，掌握工业界大模型评测机制与榜单计算逻辑。</li>
+<li><strong>核心要求与验收指标</strong>：
+<ol>
+<li>梳理并说明评测框架的工作机制、评测维度（Loglikelihood 选择题 vs Generate-until 生成题）及指标计算方式；</li>
+<li>在 C-Eval、CMMLU、ACLUE 和繁体中文榜单上运行完整评测。笔记演示上游任务 ceval-valid、cmmlu、aclue、tmmluplus，记录其 split 与版本。若验收指定原版 TMMLU，单独注册原版任务并按原版协议报告。</li>
+<li>输出并对比 <code>MiniMind</code> 与 <code>Qwen2.5-7B-Instruct</code> 在四个基准上的各项得分。</li>
+</ol>
+</li>
+<li><strong>作业资源</strong>：
+<ul>
+<li>评测框架：<a href="https://github.com/EleutherAI/lm-evaluation-harness" class="external">EleutherAI/lm-evaluation-harness (GitHub)<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></li>
+<li>评测模型：<a href="https://modelscope.cn/models/Qwen/Qwen2.5-7B-Instruct" class="external">ModelScope Qwen2.5-7B-Instruct<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></li>
+</ul>
+</li>
+<li><strong>代码与提交产物</strong>：上传评测代码（Notebook）与评测过程及结果截图至学习空间。</li>
+</ul>
+<hr/>
+<h2 id="四知识点清单与掌握进度">四、知识点清单与掌握进度<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#四知识点清单与掌握进度" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<blockquote>
+<p>对应面试题库：<a href="../../面试专题/03-后训练与强化学习/q03-02-强化学习演进-从PPO到GRPO" class="internal alias" data-slug="面试专题/03-后训练与强化学习/q03-02-强化学习演进-从PPO到GRPO">03-后训练与强化学习</a> ｜ <a href="../../面试专题/00-总目录" class="internal alias" data-slug="面试专题/00-总目录">面试总目录</a>
+进度记录区分“已有笔记”与“已掌握/已手撕”，避免将资料整理等同于实际掌握。</p>
+</blockquote>
+<h3 id="模块-1全流程对齐与偏好优化sft--dpo--rlhf--rlaif">模块 1：全流程对齐与偏好优化（SFT / DPO / RLHF / RLAIF）<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#模块-1全流程对齐与偏好优化sft--dpo--rlhf--rlaif" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th>知识点</th><th>核心要点</th><th>重要性 / 面试频率</th><th>已有笔记</th><th>已掌握 / 已手撕</th><th>业务应用记录</th></tr></thead><tbody><tr><td>Pretrain → SFT → RL 全链路数据演进</td><td>各阶段数据格式差异、能力来源（知识注入 vs 格式激活 vs 偏好对齐）、蒸馏 SFT 数据构造</td><td>核心 / 高</td><td><a href="./s04-01-全流程对齐与DPO推导" class="internal alias" data-slug="系统学习笔记/stage4-post-training/s04-01-全流程对齐与DPO推导">s04-01</a></td><td>待巩固</td><td>已完成两阶段 SFT + 偏好对齐闭环</td></tr><tr><td>RLHF / PPO 缺陷与 RLAIF</td><td>PPO 显存开销与奖励过优化问题、Constitutional AI / RLAIF（LLM-as-Judge 替代人工排序）</td><td>核心 / 高</td><td><a href="./s04-01-全流程对齐与DPO推导" class="internal alias" data-slug="系统学习笔记/stage4-post-training/s04-01-全流程对齐与DPO推导">s04-01</a></td><td>待巩固</td><td>可用确定性 Verifier + LLM Judge 构造自动偏好对</td></tr><tr><td>DPO 原理与变体</td><td>从 KL 约束闭式最优解推导隐式 Reward、无需 RM/Critic、<mjx-container class="MathJax" jax="SVG"><svg style="vertical-align:-0.439ex;" xmlns="http://www.w3.org/2000/svg" width="1.281ex" height="2.034ex" role="img" focusable="false" viewBox="0 -705 566 899" xmlns:xlink="http://www.w3.org/1999/xlink"><defs><path id="MJX-1-TEX-I-1D6FD" d="M29 -194Q23 -188 23 -186Q23 -183 102 134T186 465Q208 533 243 584T309 658Q365 705 429 705H431Q493 705 533 667T573 570Q573 465 469 396L482 383Q533 332 533 252Q533 139 448 65T257 -10Q227 -10 203 -2T165 17T143 40T131 59T126 65L62 -188Q60 -194 42 -194H29ZM353 431Q392 431 427 419L432 422Q436 426 439 429T449 439T461 453T472 471T484 495T493 524T501 560Q503 569 503 593Q503 611 502 616Q487 667 426 667Q384 667 347 643T286 582T247 514T224 455Q219 439 186 308T152 168Q151 163 151 147Q151 99 173 68Q204 26 260 26Q302 26 349 51T425 137Q441 171 449 214T457 279Q457 337 422 372Q380 358 347 358H337Q258 358 258 389Q258 396 261 403Q275 431 353 431Z"></path></defs><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mi"><use data-c="1D6FD" xlink:href="#MJX-1-TEX-I-1D6FD"></use></g></g></g></svg></mjx-container> 温度、离线分布偏移与隐式挤压、RPO / SimPO / ORPO</td><td>核心 / 高</td><td><a href="./s04-01-全流程对齐与DPO推导" class="internal alias" data-slug="系统学习笔记/stage4-post-training/s04-01-全流程对齐与DPO推导">s04-01</a></td><td>已实践</td><td><code>ms-swift</code> QLoRA DPO（<code>rpo_alpha=0.1</code> 闭环已跑通）</td></tr><tr><td>Policy-Based vs Value-Based RL</td><td>10 万级大词表动作空间为何难用 DQN/Q-Learning，为何偏好直接优化随机策略与 KL 约束的 Policy Gradient</td><td>重点 / 高</td><td><a href="./s04-02-GRPO进阶-DAPO与GSPO" class="internal alias" data-slug="系统学习笔记/stage4-post-training/s04-02-GRPO进阶-DAPO与GSPO">s04-02</a></td><td>未学</td><td>后训练算法选型理论基础</td></tr></tbody></table></div>
+<h3 id="模块-2推理-rlgrpo-进阶与-agentic-rl">模块 2：推理 RL、GRPO 进阶与 Agentic RL<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#模块-2推理-rlgrpo-进阶与-agentic-rl" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th>知识点</th><th>核心要点</th><th>重要性 / 面试频率</th><th>已有笔记</th><th>已掌握 / 已手撕</th><th>业务应用记录</th></tr></thead><tbody><tr><td>GRPO 训练诊断与进阶优化（DAPO / GSPO）</td><td>6 大监控指标（Mean Reward / Pass@1 / KL / 长度 / 熵 / Clip）、DAPO 四项改进、GSPO 长度归一化的回复级概率比率、裁剪与 MoE 路由回放</td><td>核心 / 高</td><td><a href="./s04-02-GRPO进阶-DAPO与GSPO" class="internal alias" data-slug="系统学习笔记/stage4-post-training/s04-02-GRPO进阶-DAPO与GSPO">s04-02</a></td><td>未学</td><td>落地业务 GRPO 训练调优基础</td></tr><tr><td>Reward Design 与防 Reward Hacking</td><td>奖励设计优先于调参、可验证规则奖励（RLVR）、乘性组合奖励、长度惩罚、KL 锚定与多 RM 集成</td><td>核心 / 高</td><td><a href="./s04-02-GRPO进阶-DAPO与GSPO" class="internal alias" data-slug="系统学习笔记/stage4-post-training/s04-02-GRPO进阶-DAPO与GSPO">s04-02</a></td><td>未学</td><td>乘性防刷分组合奖励（<code>R_format × R_f1 × R_rag × R_cons</code>）</td></tr><tr><td>DeepSeek-R1 与 RAG + RL（Search-R1）</td><td>V3 → R1-Zero → R1 四阶段管线、Search-R1 多轮 <code>&lt;search></code> 检索与 <code>&lt;information></code> 外部令牌掩码</td><td>核心 / 高</td><td><a href="./s04-03-DeepSeek-R1与Agentic-RL" class="internal alias" data-slug="系统学习笔记/stage4-post-training/s04-03-DeepSeek-R1与Agentic-RL">s04-03</a></td><td>未学</td><td>推理中自主按需检索外部知识库</td></tr><tr><td>Agentic RL（DeepResearch / DeepAnalyze / TinyZero）</td><td>多步工具交互轨迹采样、多轮环境反馈奖励、Aha Moment 涌现、端到端数据分析智能体训练</td><td>重点 / 高</td><td><a href="./s04-03-DeepSeek-R1与Agentic-RL" class="internal alias" data-slug="系统学习笔记/stage4-post-training/s04-03-DeepSeek-R1与Agentic-RL">s04-03</a></td><td>未学</td><td>可将多轮工具调用轨迹升级为端到端 Agentic RL</td></tr></tbody></table></div>
+<h3 id="模块-3大模型系统化评测benchmark-evaluation">模块 3：大模型系统化评测（Benchmark Evaluation）<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#模块-3大模型系统化评测benchmark-evaluation" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th>知识点</th><th>核心要点</th><th>重要性 / 面试频率</th><th>已有笔记</th><th>已掌握 / 已手撕</th><th>业务应用记录</th></tr></thead><tbody><tr><td><code>lm-evaluation-harness</code> 与主流中文榜单</td><td>Loglikelihood vs Generate 评测机制、Few-shot 模板敏感度、C-Eval / CMMLU / ACLUE / TMMLU+ 与原版 TMMLU 的区分</td><td>核心 / 高</td><td><a href="./s04-04-Benchmark自动化评测实践" class="internal alias" data-slug="系统学习笔记/stage4-post-training/s04-04-Benchmark自动化评测实践">s04-04</a>，四榜单评测作业待完成</td><td>未学</td><td>通用能力防退化回归评测</td></tr><tr><td>自动化错例归因与反事实评测</td><td>分桶失败归因、分布外与反事实鲁棒性测试、评测反哺数据配比</td><td>核心 / 高</td><td><a href="./s04-04-Benchmark自动化评测实践" class="internal alias" data-slug="系统学习笔记/stage4-post-training/s04-04-Benchmark自动化评测实践">s04-04</a></td><td>已实践</td><td>细粒度错例拆解（漏检 / 额外幻觉）与反事实测试集</td></tr></tbody></table></div>
+<blockquote>
+<p>后续实践以四榜单评测作业为主，保留任务、split、模板、样本日志和对照结果。MiniMind 与 Agentic RL 的复现成果按实际运行补录。</p>
+</blockquote><style>
+mjx-container[jax=&quot;SVG&quot;] {
+  direction: ltr;
+}
+
+mjx-container[jax=&quot;SVG&quot;] > svg {
+  overflow: visible;
+  min-height: 1px;
+  min-width: 1px;
+}
+
+mjx-container[jax=&quot;SVG&quot;] > svg a {
+  fill: blue;
+  stroke: blue;
+}
+
+mjx-container[jax=&quot;SVG&quot;][display=&quot;true&quot;] {
+  display: block;
+  text-align: center;
+  margin: 1em 0;
+}
+
+mjx-container[jax=&quot;SVG&quot;][display=&quot;true&quot;][width=&quot;full&quot;] {
+  display: flex;
+}
+
+mjx-container[jax=&quot;SVG&quot;][justify=&quot;left&quot;] {
+  text-align: left;
+}
+
+mjx-container[jax=&quot;SVG&quot;][justify=&quot;right&quot;] {
+  text-align: right;
+}
+
+g[data-mml-node=&quot;merror&quot;] > g {
+  fill: red;
+  stroke: red;
+}
+
+g[data-mml-node=&quot;merror&quot;] > rect[data-background] {
+  fill: yellow;
+  stroke: none;
+}
+
+g[data-mml-node=&quot;mtable&quot;] > line[data-line], svg[data-table] > g > line[data-line] {
+  stroke-width: 70px;
+  fill: none;
+}
+
+g[data-mml-node=&quot;mtable&quot;] > rect[data-frame], svg[data-table] > g > rect[data-frame] {
+  stroke-width: 70px;
+  fill: none;
+}
+
+g[data-mml-node=&quot;mtable&quot;] > .mjx-dashed, svg[data-table] > g > .mjx-dashed {
+  stroke-dasharray: 140;
+}
+
+g[data-mml-node=&quot;mtable&quot;] > .mjx-dotted, svg[data-table] > g > .mjx-dotted {
+  stroke-linecap: round;
+  stroke-dasharray: 0,140;
+}
+
+g[data-mml-node=&quot;mtable&quot;] > g > svg {
+  overflow: visible;
+}
+
+[jax=&quot;SVG&quot;] mjx-tool {
+  display: inline-block;
+  position: relative;
+  width: 0;
+  height: 0;
+}
+
+[jax=&quot;SVG&quot;] mjx-tool > mjx-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+mjx-tool > mjx-tip {
+  display: inline-block;
+  padding: .2em;
+  border: 1px solid #888;
+  font-size: 70%;
+  background-color: #F8F8F8;
+  color: black;
+  box-shadow: 2px 2px 5px #AAAAAA;
+}
+
+g[data-mml-node=&quot;maction&quot;][data-toggle] {
+  cursor: pointer;
+}
+
+mjx-status {
+  display: block;
+  position: fixed;
+  left: 1em;
+  bottom: 1em;
+  min-width: 25%;
+  padding: .2em .4em;
+  border: 1px solid #888;
+  font-size: 90%;
+  background-color: #F8F8F8;
+  color: black;
+}
+
+foreignObject[data-mjx-xml] {
+  font-family: initial;
+  line-height: normal;
+  overflow: visible;
+}
+
+mjx-container[jax=&quot;SVG&quot;] path[data-c], mjx-container[jax=&quot;SVG&quot;] use[data-c] {
+  stroke-width: 3;
+}
+</style></article><div class="page-listing"><p>此文件夹下有4条笔记。</p><div><ul class="section-ul"><li class="section-li"><div class="section"><p class="meta"><time datetime="2026-12-06T03:53:29.565Z">2026年12月06日</time></p><div class="desc"><h3><a href="../../系统学习笔记/stage4-post-training/s04-01-全流程对齐与DPO推导" class="internal">s04-01 · 全流程对齐与 DPO 推导</a></h3></div><ul class="tags"></ul></div></li><li class="section-li"><div class="section"><p class="meta"><time datetime="2026-12-06T03:53:29.567Z">2026年12月06日</time></p><div class="desc"><h3><a href="../../系统学习笔记/stage4-post-training/s04-02-GRPO进阶-DAPO与GSPO" class="internal">s04-02 · GRPO 进阶：DAPO 与 GSPO</a></h3></div><ul class="tags"></ul></div></li><li class="section-li"><div class="section"><p class="meta"><time datetime="2026-12-06T03:53:29.569Z">2026年12月06日</time></p><div class="desc"><h3><a href="../../系统学习笔记/stage4-post-training/s04-03-DeepSeek-R1与Agentic-RL" class="internal">s04-03 · DeepSeek-R1 与 Agentic RL</a></h3></div><ul class="tags"></ul></div></li><li class="section-li"><div class="section"><p class="meta"><time datetime="2026-12-06T03:53:29.570Z">2026年12月06日</time></p><div class="desc"><h3><a href="../../系统学习笔记/stage4-post-training/s04-04-Benchmark自动化评测实践" class="internal">s04-04 · Benchmark 自动化评测实践</a></h3></div><ul class="tags"></ul></div></li></ul></div></div></div><hr/><div class="page-footer"></div></div><div class="right sidebar"></div><footer class><p>Created with <a href="https://quartz.jzhao.xyz/">Quartz v4.5.2</a> © 2026</p><ul></ul></footer></div></div></body><script type="application/javascript">function n(){let t=this.parentElement;t.classList.toggle("is-collapsed");let e=t.getElementsByClassName("callout-content")[0];if(!e)return;let l=t.classList.contains("is-collapsed");e.style.gridTemplateRows=l?"0fr":"1fr"}function c(){let t=document.getElementsByClassName("callout is-collapsible");for(let e of t){let l=e.getElementsByClassName("callout-title")[0],s=e.getElementsByClassName("callout-content")[0];if(!l||!s)continue;l.addEventListener("click",n),window.addCleanup(()=>l.removeEventListener("click",n));let o=e.classList.contains("is-collapsed");s.style.gridTemplateRows=o?"0fr":"1fr"}}document.addEventListener("nav",c);
+</script><script type="module">function f(i,e){if(!i)return;function r(o){o.target===this&&(o.preventDefault(),o.stopPropagation(),e())}function t(o){o.key.startsWith("Esc")&&(o.preventDefault(),e())}i?.addEventListener("click",r),window.addCleanup(()=>i?.removeEventListener("click",r)),document.addEventListener("keydown",t),window.addCleanup(()=>document.removeEventListener("keydown",t))}function y(i){for(;i.firstChild;)i.removeChild(i.firstChild)}var h=class{constructor(e,r){this.container=e;this.content=r;this.setupEventListeners(),this.setupNavigationControls(),this.resetTransform()}isDragging=!1;startPan={x:0,y:0};currentPan={x:0,y:0};scale=1;MIN_SCALE=.5;MAX_SCALE=3;cleanups=[];setupEventListeners(){let e=this.onMouseDown.bind(this),r=this.onMouseMove.bind(this),t=this.onMouseUp.bind(this),o=this.resetTransform.bind(this);this.container.addEventListener("mousedown",e),document.addEventListener("mousemove",r),document.addEventListener("mouseup",t),window.addEventListener("resize",o),this.cleanups.push(()=>this.container.removeEventListener("mousedown",e),()=>document.removeEventListener("mousemove",r),()=>document.removeEventListener("mouseup",t),()=>window.removeEventListener("resize",o))}cleanup(){for(let e of this.cleanups)e()}setupNavigationControls(){let e=document.createElement("div");e.className="mermaid-controls";let r=this.createButton("+",()=>this.zoom(.1)),t=this.createButton("-",()=>this.zoom(-.1)),o=this.createButton("Reset",()=>this.resetTransform());e.appendChild(t),e.appendChild(o),e.appendChild(r),this.container.appendChild(e)}createButton(e,r){let t=document.createElement("button");return t.textContent=e,t.className="mermaid-control-button",t.addEventListener("click",r),window.addCleanup(()=>t.removeEventListener("click",r)),t}onMouseDown(e){e.button===0&&(this.isDragging=!0,this.startPan={x:e.clientX-this.currentPan.x,y:e.clientY-this.currentPan.y},this.container.style.cursor="grabbing")}onMouseMove(e){this.isDragging&&(e.preventDefault(),this.currentPan={x:e.clientX-this.startPan.x,y:e.clientY-this.startPan.y},this.updateTransform())}onMouseUp(){this.isDragging=!1,this.container.style.cursor="grab"}zoom(e){let r=Math.min(Math.max(this.scale+e,this.MIN_SCALE),this.MAX_SCALE),t=this.content.getBoundingClientRect(),o=t.width/2,n=t.height/2,c=r-this.scale;this.currentPan.x-=o*c,this.currentPan.y-=n*c,this.scale=r,this.updateTransform()}updateTransform(){this.content.style.transform=`translate(${this.currentPan.x}px, ${this.currentPan.y}px) scale(${this.scale})`}resetTransform(){this.scale=1;let e=this.content.querySelector("svg");this.currentPan={x:e.getBoundingClientRect().width/2,y:e.getBoundingClientRect().height/2},this.updateTransform()}},C=["--secondary","--tertiary","--gray","--light","--lightgray","--highlight","--dark","--darkgray","--codeFont"],E;document.addEventListener("nav",async()=>{let e=document.querySelector(".center").querySelectorAll("code.mermaid");if(e.length===0)return;E||=await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.4.0/mermaid.esm.min.mjs");let r=E.default,t=new WeakMap;for(let n of e)t.set(n,n.innerText);async function o(){for(let s of e){s.removeAttribute("data-processed");let a=t.get(s);a&&(s.innerHTML=a)}let n=C.reduce((s,a)=>(s[a]=window.getComputedStyle(document.documentElement).getPropertyValue(a),s),{}),c=document.documentElement.getAttribute("saved-theme")==="dark";r.initialize({startOnLoad:!1,securityLevel:"loose",theme:c?"dark":"base",themeVariables:{fontFamily:n["--codeFont"],primaryColor:n["--light"],primaryTextColor:n["--darkgray"],primaryBorderColor:n["--tertiary"],lineColor:n["--darkgray"],secondaryColor:n["--secondary"],tertiaryColor:n["--tertiary"],clusterBkg:n["--light"],edgeLabelBackground:n["--highlight"]}}),await r.run({nodes:e})}await o(),document.addEventListener("themechange",o),window.addCleanup(()=>document.removeEventListener("themechange",o));for(let n=0;n<e.length;n++){let v=function(){let g=l.querySelector("#mermaid-space"),m=l.querySelector(".mermaid-content");if(!m)return;y(m);let w=c.querySelector("svg").cloneNode(!0);m.appendChild(w),l.classList.add("active"),g.style.cursor="grab",u=new h(g,m)},M=function(){l.classList.remove("active"),u?.cleanup(),u=null},c=e[n],s=c.parentElement,a=s.querySelector(".clipboard-button"),d=s.querySelector(".expand-button"),p=window.getComputedStyle(a),L=a.offsetWidth+parseFloat(p.marginLeft||"0")+parseFloat(p.marginRight||"0");d.style.right=`calc(${L}px + 0.3rem)`,s.prepend(d);let l=s.querySelector("#mermaid-container");if(!l)return;let u=null;d.addEventListener("click",v),f(l,M),window.addCleanup(()=>{u?.cleanup(),d.removeEventListener("click",v)})}});
+</script><script src="../../postscript.js" type="module"></script></html>

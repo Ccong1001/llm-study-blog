@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh" dir="ltr"><head><title>阶段 1 · 大模型基础</title><meta charset="utf-8"/><link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin="anonymous"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="og:site_name" content="大模型学习笔记"/><meta property="og:title" content="阶段 1 · 大模型基础"/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="阶段 1 · 大模型基础"/><meta name="twitter:description" content="建议时长：2～3 周 学习主线：大模型核心原理 → 手撕 Transformer 与 LLaMA 3 → ChatGPT / RLHF 与 DeepSeek → Hugging Face Transformers 实战 一、本阶段本地笔记与面试总库导航 编号本地学习笔记核心内容对应面试专题（notes/interview/）01s01-01 大模型核心原理NNLM → Word2Vec → ELMo → Attention → Transformer → GPT / BERTq01-01 Transformer架构与深度学习基础02s01-02 Transformer原理与手写实现2017 ..."/><meta property="og:description" content="建议时长：2～3 周 学习主线：大模型核心原理 → 手撕 Transformer 与 LLaMA 3 → ChatGPT / RLHF 与 DeepSeek → Hugging Face Transformers 实战 一、本阶段本地笔记与面试总库导航 编号本地学习笔记核心内容对应面试专题（notes/interview/）01s01-01 大模型核心原理NNLM → Word2Vec → ELMo → Attention → Transformer → GPT / BERTq01-01 Transformer架构与深度学习基础02s01-02 Transformer原理与手写实现2017 ..."/><meta property="og:image:alt" content="建议时长：2～3 周 学习主线：大模型核心原理 → 手撕 Transformer 与 LLaMA 3 → ChatGPT / RLHF 与 DeepSeek → Hugging Face Transformers 实战 一、本阶段本地笔记与面试总库导航 编号本地学习笔记核心内容对应面试专题（notes/interview/）01s01-01 大模型核心原理NNLM → Word2Vec → ELMo → Attention → Transformer → GPT / BERTq01-01 Transformer架构与深度学习基础02s01-02 Transformer原理与手写实现2017 ..."/><meta property="og:image" content="https://ccong1001.github.io/llm-study-blog/static/og-image.png"/><meta property="og:image:url" content="https://ccong1001.github.io/llm-study-blog/static/og-image.png"/><meta name="twitter:image" content="https://ccong1001.github.io/llm-study-blog/static/og-image.png"/><meta property="og:image:type" content="image/.png"/><meta property="twitter:domain" content="ccong1001.github.io/llm-study-blog"/><meta property="og:url" content="https://ccong1001.github.io/llm-study-blog/系统学习笔记/stage1-foundation/index"/><meta property="twitter:url" content="https://ccong1001.github.io/llm-study-blog/系统学习笔记/stage1-foundation/index"/><link rel="icon" href="../../static/icon.png"/><meta name="description" content="建议时长：2～3 周 学习主线：大模型核心原理 → 手撕 Transformer 与 LLaMA 3 → ChatGPT / RLHF 与 DeepSeek → Hugging Face Transformers 实战 一、本阶段本地笔记与面试总库导航 编号本地学习笔记核心内容对应面试专题（notes/interview/）01s01-01 大模型核心原理NNLM → Word2Vec → ELMo → Attention → Transformer → GPT / BERTq01-01 Transformer架构与深度学习基础02s01-02 Transformer原理与手写实现2017 ..."/><meta name="generator" content="Quartz"/><link href="../../index.css" rel="stylesheet" type="text/css" spa-preserve/><style>.expand-button {
+  position: absolute;
+  display: flex;
+  float: right;
+  padding: 0.4rem;
+  margin: 0.3rem;
+  right: 0;
+  color: var(--gray);
+  border-color: var(--dark);
+  background-color: var(--light);
+  border: 1px solid;
+  border-radius: 5px;
+  opacity: 0;
+  transition: 0.2s;
+}
+.expand-button > svg {
+  fill: var(--light);
+  filter: contrast(0.3);
+}
+.expand-button:hover {
+  cursor: pointer;
+  border-color: var(--secondary);
+}
+.expand-button:focus {
+  outline: 0;
+}
+
+pre:hover > .expand-button {
+  opacity: 1;
+  transition: 0.2s;
+}
+
+#mermaid-container {
+  position: fixed;
+  contain: layout;
+  z-index: 999;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: none;
+  backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.5);
+}
+#mermaid-container.active {
+  display: inline-block;
+}
+#mermaid-container > #mermaid-space {
+  border: 1px solid var(--lightgray);
+  background-color: var(--light);
+  border-radius: 5px;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  height: 80vh;
+  width: 80vw;
+  overflow: hidden;
+}
+#mermaid-container > #mermaid-space > .mermaid-content {
+  padding: 2rem;
+  position: relative;
+  transform-origin: 0 0;
+  transition: transform 0.1s ease;
+  overflow: visible;
+  min-height: 200px;
+  min-width: 200px;
+}
+#mermaid-container > #mermaid-space > .mermaid-content pre {
+  margin: 0;
+  border: none;
+}
+#mermaid-container > #mermaid-space > .mermaid-content svg {
+  max-width: none;
+  height: auto;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  background: var(--light);
+  border: 1px solid var(--lightgray);
+  border-radius: 6px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  z-index: 2;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--lightgray);
+  background: var(--light);
+  color: var(--dark);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+  font-family: var(--bodyFont);
+  transition: all 0.2s ease;
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:hover {
+  background: var(--lightgray);
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:active {
+  transform: translateY(1px);
+}
+#mermaid-container > #mermaid-space > .mermaid-controls .mermaid-control-button:nth-child(2) {
+  width: auto;
+  padding: 0 12px;
+  font-size: 14px;
+}
+/*# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VSb290IjoiL1ZvbHVtZXMvQVBGUy93b3Jrc3BhY2UvbGxtL2Jsb2cvLnF1YXJ0ei9xdWFydHovY29tcG9uZW50cy9zdHlsZXMiLCJzb3VyY2VzIjpbIm1lcm1haWQuaW5saW5lLnNjc3MiXSwibmFtZXMiOltdLCJtYXBwaW5ncyI6IkFBQUE7RUFDRTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTs7QUFFQTtFQUNFO0VBQ0E7O0FBR0Y7RUFDRTtFQUNBOztBQUdGO0VBQ0U7OztBQUtGO0VBQ0U7RUFDQTs7O0FBSUo7RUFDRTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBOztBQUVBO0VBQ0U7O0FBR0Y7RUFDRTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTs7QUFFQTtFQUNFO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBOztBQUVBO0VBQ0U7RUFDQTs7QUFHRjtFQUNFO0VBQ0E7O0FBSUo7RUFDRTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBOztBQUVBO0VBQ0U7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTs7QUFFQTtFQUNFOztBQUdGO0VBQ0U7O0FBSUY7RUFDRTtFQUNBO0VBQ0EiLCJzb3VyY2VzQ29udGVudCI6WyIuZXhwYW5kLWJ1dHRvbiB7XG4gIHBvc2l0aW9uOiBhYnNvbHV0ZTtcbiAgZGlzcGxheTogZmxleDtcbiAgZmxvYXQ6IHJpZ2h0O1xuICBwYWRkaW5nOiAwLjRyZW07XG4gIG1hcmdpbjogMC4zcmVtO1xuICByaWdodDogMDsgLy8gTk9URTogcmlnaHQgd2lsbCBiZSBzZXQgaW4gbWVybWFpZC5pbmxpbmUudHNcbiAgY29sb3I6IHZhcigtLWdyYXkpO1xuICBib3JkZXItY29sb3I6IHZhcigtLWRhcmspO1xuICBiYWNrZ3JvdW5kLWNvbG9yOiB2YXIoLS1saWdodCk7XG4gIGJvcmRlcjogMXB4IHNvbGlkO1xuICBib3JkZXItcmFkaXVzOiA1cHg7XG4gIG9wYWNpdHk6IDA7XG4gIHRyYW5zaXRpb246IDAuMnM7XG5cbiAgJiA+IHN2ZyB7XG4gICAgZmlsbDogdmFyKC0tbGlnaHQpO1xuICAgIGZpbHRlcjogY29udHJhc3QoMC4zKTtcbiAgfVxuXG4gICY6aG92ZXIge1xuICAgIGN1cnNvcjogcG9pbnRlcjtcbiAgICBib3JkZXItY29sb3I6IHZhcigtLXNlY29uZGFyeSk7XG4gIH1cblxuICAmOmZvY3VzIHtcbiAgICBvdXRsaW5lOiAwO1xuICB9XG59XG5cbnByZSB7XG4gICY6aG92ZXIgPiAuZXhwYW5kLWJ1dHRvbiB7XG4gICAgb3BhY2l0eTogMTtcbiAgICB0cmFuc2l0aW9uOiAwLjJzO1xuICB9XG59XG5cbiNtZXJtYWlkLWNvbnRhaW5lciB7XG4gIHBvc2l0aW9uOiBmaXhlZDtcbiAgY29udGFpbjogbGF5b3V0O1xuICB6LWluZGV4OiA5OTk7XG4gIGxlZnQ6IDA7XG4gIHRvcDogMDtcbiAgd2lkdGg6IDEwMHZ3O1xuICBoZWlnaHQ6IDEwMHZoO1xuICBvdmVyZmxvdzogaGlkZGVuO1xuICBkaXNwbGF5OiBub25lO1xuICBiYWNrZHJvcC1maWx0ZXI6IGJsdXIoNHB4KTtcbiAgYmFja2dyb3VuZDogcmdiYSgwLCAwLCAwLCAwLjUpO1xuXG4gICYuYWN0aXZlIHtcbiAgICBkaXNwbGF5OiBpbmxpbmUtYmxvY2s7XG4gIH1cblxuICAmID4gI21lcm1haWQtc3BhY2Uge1xuICAgIGJvcmRlcjogMXB4IHNvbGlkIHZhcigtLWxpZ2h0Z3JheSk7XG4gICAgYmFja2dyb3VuZC1jb2xvcjogdmFyKC0tbGlnaHQpO1xuICAgIGJvcmRlci1yYWRpdXM6IDVweDtcbiAgICBwb3NpdGlvbjogZml4ZWQ7XG4gICAgdG9wOiA1MCU7XG4gICAgbGVmdDogNTAlO1xuICAgIHRyYW5zZm9ybTogdHJhbnNsYXRlKC01MCUsIC01MCUpO1xuICAgIGhlaWdodDogODB2aDtcbiAgICB3aWR0aDogODB2dztcbiAgICBvdmVyZmxvdzogaGlkZGVuO1xuXG4gICAgJiA+IC5tZXJtYWlkLWNvbnRlbnQge1xuICAgICAgcGFkZGluZzogMnJlbTtcbiAgICAgIHBvc2l0aW9uOiByZWxhdGl2ZTtcbiAgICAgIHRyYW5zZm9ybS1vcmlnaW46IDAgMDtcbiAgICAgIHRyYW5zaXRpb246IHRyYW5zZm9ybSAwLjFzIGVhc2U7XG4gICAgICBvdmVyZmxvdzogdmlzaWJsZTtcbiAgICAgIG1pbi1oZWlnaHQ6IDIwMHB4O1xuICAgICAgbWluLXdpZHRoOiAyMDBweDtcblxuICAgICAgcHJlIHtcbiAgICAgICAgbWFyZ2luOiAwO1xuICAgICAgICBib3JkZXI6IG5vbmU7XG4gICAgICB9XG5cbiAgICAgIHN2ZyB7XG4gICAgICAgIG1heC13aWR0aDogbm9uZTtcbiAgICAgICAgaGVpZ2h0OiBhdXRvO1xuICAgICAgfVxuICAgIH1cblxuICAgICYgPiAubWVybWFpZC1jb250cm9scyB7XG4gICAgICBwb3NpdGlvbjogYWJzb2x1dGU7XG4gICAgICBib3R0b206IDIwcHg7XG4gICAgICByaWdodDogMjBweDtcbiAgICAgIGRpc3BsYXk6IGZsZXg7XG4gICAgICBnYXA6IDhweDtcbiAgICAgIHBhZGRpbmc6IDhweDtcbiAgICAgIGJhY2tncm91bmQ6IHZhcigtLWxpZ2h0KTtcbiAgICAgIGJvcmRlcjogMXB4IHNvbGlkIHZhcigtLWxpZ2h0Z3JheSk7XG4gICAgICBib3JkZXItcmFkaXVzOiA2cHg7XG4gICAgICBib3gtc2hhZG93OiAwIDJweCA0cHggcmdiYSgwLCAwLCAwLCAwLjEpO1xuICAgICAgei1pbmRleDogMjtcblxuICAgICAgLm1lcm1haWQtY29udHJvbC1idXR0b24ge1xuICAgICAgICBkaXNwbGF5OiBmbGV4O1xuICAgICAgICBhbGlnbi1pdGVtczogY2VudGVyO1xuICAgICAgICBqdXN0aWZ5LWNvbnRlbnQ6IGNlbnRlcjtcbiAgICAgICAgd2lkdGg6IDMycHg7XG4gICAgICAgIGhlaWdodDogMzJweDtcbiAgICAgICAgcGFkZGluZzogMDtcbiAgICAgICAgYm9yZGVyOiAxcHggc29saWQgdmFyKC0tbGlnaHRncmF5KTtcbiAgICAgICAgYmFja2dyb3VuZDogdmFyKC0tbGlnaHQpO1xuICAgICAgICBjb2xvcjogdmFyKC0tZGFyayk7XG4gICAgICAgIGJvcmRlci1yYWRpdXM6IDRweDtcbiAgICAgICAgY3Vyc29yOiBwb2ludGVyO1xuICAgICAgICBmb250LXNpemU6IDE2cHg7XG4gICAgICAgIGZvbnQtZmFtaWx5OiB2YXIoLS1ib2R5Rm9udCk7XG4gICAgICAgIHRyYW5zaXRpb246IGFsbCAwLjJzIGVhc2U7XG5cbiAgICAgICAgJjpob3ZlciB7XG4gICAgICAgICAgYmFja2dyb3VuZDogdmFyKC0tbGlnaHRncmF5KTtcbiAgICAgICAgfVxuXG4gICAgICAgICY6YWN0aXZlIHtcbiAgICAgICAgICB0cmFuc2Zvcm06IHRyYW5zbGF0ZVkoMXB4KTtcbiAgICAgICAgfVxuXG4gICAgICAgIC8vIFN0eWxlIHRoZSByZXNldCBidXR0b24gZGlmZmVyZW50bHlcbiAgICAgICAgJjpudGgtY2hpbGQoMikge1xuICAgICAgICAgIHdpZHRoOiBhdXRvO1xuICAgICAgICAgIHBhZGRpbmc6IDAgMTJweDtcbiAgICAgICAgICBmb250LXNpemU6IDE0cHg7XG4gICAgICAgIH1cbiAgICAgIH1cbiAgICB9XG4gIH1cbn1cbiJdfQ== */</style><script src="../../prescript.js" type="application/javascript" spa-preserve></script><script type="application/javascript" spa-preserve>const fetchData = fetch("../../static/contentIndex.json").then(data => data.json())</script></head><body data-slug="系统学习笔记/stage1-foundation/index"><div id="quartz-root" class="page"><div id="quartz-body"><div class="left sidebar"><h2 class="page-title"><a href="../..">大模型学习笔记</a></h2><div class="spacer mobile-only"></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 1rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search"><button class="search-button"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>搜索</p></button><div class="search-container"><div class="search-space"><input autocomplete="off" class="search-bar" name="search" type="text" aria-label="搜索些什么" placeholder="搜索些什么"/><div class="search-layout" data-preview="true"></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="暗色模式"><title>暗色模式</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="亮色模式"><title>亮色模式</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div></div><div class="explorer" data-behavior="link" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sortFn&quot;:&quot;(a,b)=>!a.isFolder&amp;&amp;!b.isFolder||a.isFolder&amp;&amp;b.isFolder?a.displayName.localeCompare(b.displayName,void 0,{numeric:!0,sensitivity:\&quot;base\&quot;}):!a.isFolder&amp;&amp;b.isFolder?1:-1&quot;,&quot;filterFn&quot;:&quot;node=>node.slugSegment!==\&quot;tags\&quot;&quot;,&quot;mapFn&quot;:&quot;node=>node&quot;}"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-3"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>探索</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-3" class="explorer-content" aria-expanded="false" role="group"><ul class="explorer-ul overflow" id="list-3"><li class="overflow-end"></li></ul></div><template id="template-file"><li><a href="#"></a></li></template><template id="template-folder"><li><div class="folder-container"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="folder-icon"><polyline points="6 9 12 15 18 9"></polyline></svg><div><button class="folder-button"><span class="folder-title"></span></button></div></div><div class="folder-outer"><ul class="content"></ul></div></li></template></div></div><div class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs"><div class="breadcrumb-element"><a href="../../">Home</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../系统学习笔记/">系统学习笔记</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>阶段 1 · 大模型基础</a></div></nav><h1 class="article-title">阶段 1 · 大模型基础</h1><p show-comma="true" class="content-meta"><time datetime="2026-12-06T03:53:29.506Z">2026年12月06日</time><span>19分钟阅读</span></p></div></div><div class="popover-hint"><article class><ul>
+<li>建议时长：2～3 周</li>
+<li>学习主线：大模型核心原理 → 手撕 Transformer 与 LLaMA 3 → ChatGPT / RLHF 与 DeepSeek → Hugging Face Transformers 实战</li>
+</ul>
+<h2 id="一本阶段本地笔记与面试总库导航">一、本阶段本地笔记与面试总库导航<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#一本阶段本地笔记与面试总库导航" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th>编号</th><th>本地学习笔记</th><th>核心内容</th><th>对应面试专题（notes/interview/）</th></tr></thead><tbody><tr><td>01</td><td><a href="./s01-01-大模型核心原理" class="internal alias" data-slug="系统学习笔记/stage1-foundation/s01-01-大模型核心原理">s01-01 大模型核心原理</a></td><td>NNLM → Word2Vec → ELMo → Attention → Transformer → GPT / BERT</td><td><a href="../../面试专题/01-基础与Transformer架构/q01-01-Transformer架构与深度学习基础" class="internal alias" data-slug="面试专题/01-基础与Transformer架构/q01-01-Transformer架构与深度学习基础">q01-01 Transformer架构与深度学习基础</a></td></tr><tr><td>02</td><td><a href="./s01-02-Transformer原理与手写实现" class="internal alias" data-slug="系统学习笔记/stage1-foundation/s01-02-Transformer原理与手写实现">s01-02 Transformer原理与手写实现</a></td><td>2017 原版 Encoder-Decoder 手写、Mask 与位置编码</td><td><a href="../../面试专题/01-基础与Transformer架构/q01-02-注意力机制-MHA-MQA-GQA与手写" class="internal alias" data-slug="面试专题/01-基础与Transformer架构/q01-02-注意力机制-MHA-MQA-GQA与手写">q01-02 注意力机制-MHA-MQA-GQA与手写</a></td></tr><tr><td>03</td><td><a href="./s01-03-LLaMA3与现代LLM架构手写" class="internal alias" data-slug="系统学习笔记/stage1-foundation/s01-03-LLaMA3与现代LLM架构手写">s01-03 LLaMA3与现代LLM架构手写</a></td><td>RMSNorm + SwiGLU + RoPE + GQA 实现与主流架构对比</td><td><a href="../../面试专题/01-基础与Transformer架构/q01-03-位置编码RoPE与长上下文外推" class="internal alias" data-slug="面试专题/01-基础与Transformer架构/q01-03-位置编码RoPE与长上下文外推">q01-03 位置编码RoPE与长上下文外推</a></td></tr><tr><td>04</td><td><a href="./s01-04-ChatGPT与RLHF-PPO" class="internal alias" data-slug="系统学习笔记/stage1-foundation/s01-04-ChatGPT与RLHF-PPO">s01-04 ChatGPT与RLHF-PPO</a></td><td>InstructGPT 四阶段、RM 数据构造与训练、PPO 四模型协同</td><td><a href="../../面试专题/03-后训练与强化学习/q03-01-ChatGPT训练与RLHF-PPO-RM" class="internal alias" data-slug="面试专题/03-后训练与强化学习/q03-01-ChatGPT训练与RLHF-PPO-RM">q03-01 ChatGPT训练与RLHF-PPO-RM</a></td></tr><tr><td>05</td><td><a href="./s01-05-DeepSeek核心技术" class="internal alias" data-slug="系统学习笔记/stage1-foundation/s01-05-DeepSeek核心技术">s01-05 DeepSeek核心技术</a></td><td>DeepSeekMoE、MLA、MTP、GRPO 原理拆解</td><td><a href="../../面试专题/01-基础与Transformer架构/q01-05-DeepSeek架构-MoE与MLA" class="internal alias" data-slug="面试专题/01-基础与Transformer架构/q01-05-DeepSeek架构-MoE与MLA">q01-05 DeepSeek架构-MoE与MLA</a>、<a href="../../面试专题/03-后训练与强化学习/q03-02-强化学习演进-从PPO到GRPO" class="internal alias" data-slug="面试专题/03-后训练与强化学习/q03-02-强化学习演进-从PPO到GRPO">q03-02 强化学习演进-从PPO到GRPO</a></td></tr><tr><td>06</td><td><a href="./s01-06-Mengzi-T5生成式问答实验" class="internal alias" data-slug="系统学习笔记/stage1-foundation/s01-06-Mengzi-T5生成式问答实验">s01-06 Mengzi-T5生成式问答实验</a></td><td>DuReaderQG 微调、验证 BLEU-4 选模与早停、测试 BLEU-1～4 可复算结果</td><td><a href="../../面试专题/01-基础与Transformer架构/q01-04-LLM损失函数-解码策略与BPE" class="internal alias" data-slug="面试专题/01-基础与Transformer架构/q01-04-LLM损失函数-解码策略与BPE">q01-04 LLM损失函数-解码策略与BPE</a></td></tr></tbody></table></div>
+<h2 id="二四大模块学习路径与参考资料">二、四大模块学习路径与参考资料<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#二四大模块学习路径与参考资料" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<h3 id="模块-1大模型核心原理35-天">模块 1：大模型核心原理（3～5 天）<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#模块-1大模型核心原理35-天" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<ul>
+<li><strong>达成目标</strong>：建立大模型全景图，理解语言模型从统计/静态词向量（Word2Vec）到注意力机制、Transformer 及预训练生成式模型（GPT）的演进主线。</li>
+<li><strong>学习与实操要点</strong>：
+<ul>
+<li>重点看 Transformer 与 GPT 部分，视频中的分块实战和 BERT 部分可直接跳过。</li>
+<li>本阶段定位为快速建立整体框架，个别局部细节卡住时先跳过，后续通过面试专题与刷题补齐，学习时间控制在 3～5 天。</li>
+</ul>
+</li>
+<li><strong>本地笔记</strong>：<code>s01-01-大模型核心原理.md</code></li>
+<li><strong>参考链接</strong>：
+<ul>
+<li>Transformer 的前世今生（约 4 小时）：<a href="https://www.bilibili.com/video/BV11v4y137sN" class="external">https://www.bilibili.com/video/BV11v4y137sN<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></li>
+</ul>
+</li>
+</ul>
+<h3 id="模块-2手撕-transformer-与现代-llmllama-3-范式">模块 2：手撕 Transformer 与现代 LLM（LLaMA 3 范式）<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#模块-2手撕-transformer-与现代-llmllama-3-范式" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<ul>
+<li><strong>达成目标</strong>：
+<ul>
+<li>理解 Transformer 的位置编码、多头注意力机制（Multi-Head Attention）与前馈神经网络（FFN），能不看公式空白手写 <code>MultiHeadAttention</code> 类，其余组件达到熟练掌握。</li>
+<li>理解现代主流大模型（GQA + RoPE + SwiGLU + FFN/MoE + RMSNorm）的工程实现逻辑，能打印并核对中间张量维度与预期输出。</li>
+</ul>
+</li>
+<li><strong>学习与实操要点</strong>：
+<ul>
+<li>构建 PyTorch 版 Transformer 时，把代码实现与原理步骤逐一对应，重点看工程上如何通过单次矩阵乘法与维度变换并行计算多头注意力；若实现有困难，优先观看手敲注意力教程的前两集。</li>
+<li>LLaMA 3 不要求默写，重点看 GQA、RoPE、SwiGLU 与 RMSNorm 四个模块（其余与标准 Transformer 一致），运行 <code>llama3-from-scratch</code> 时打印中间结果核对输入输出形状。</li>
+<li>先用 s01-03 的小模型核对四个组件和张量形状。加载 LLaMA 3 8B 实际权重时，另计所用精度下的权重、KV Cache 与运行时开销，并按脚本需要选择权重格式和文件。</li>
+</ul>
+</li>
+<li><strong>本地笔记与代码</strong>：<code>s01-02-Transformer原理与手写实现.md</code>、<code>s01-03-LLaMA3与现代LLM架构手写.md</code>、<code>examples/transformer/Transformer.ipynb</code></li>
+<li><strong>参考链接</strong>：
+<ul>
+<li>图解 + 手撕 Transformer 底层原理：<a href="https://zhuanlan.zhihu.com/p/420820453" class="external">https://zhuanlan.zhihu.com/p/420820453<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></li>
+<li>手敲代码写注意力与多头注意力（看前两集）：<a href="https://www.bilibili.com/video/BV19YbFeHETz" class="external">https://www.bilibili.com/video/BV19YbFeHETz<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></li>
+<li>手写 LLaMA 3（PyTorch 版）：<a href="https://github.com/naklecha/llama3-from-scratch" class="external">https://github.com/naklecha/llama3-from-scratch<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></li>
+<li>李沐 LLaMA 3 论文解读：<a href="https://www.bilibili.com/video/BV1WM4m1y7Uh" class="external">https://www.bilibili.com/video/BV1WM4m1y7Uh<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></li>
+<li>LLaMA 结构拆解（GQA / RoPE / SwiGLU / RMSNorm）：<a href="https://zhuanlan.zhihu.com/p/636784644" class="external">https://zhuanlan.zhihu.com/p/636784644<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></li>
+<li>位置编码与 RoPE 图文解析：<a href="https://huggingface.co/blog/zh/designing-positional-encoding" class="external">https://huggingface.co/blog/zh/designing-positional-encoding<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></li>
+<li>位置编码与 RoPE 视频讲解：<a href="https://www.bilibili.com/video/BV1FjrCBdESo/" class="external">https://www.bilibili.com/video/BV1FjrCBdESo/<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></li>
+<li>ModelScope 模型下载（Meta-Llama-3-8B-Instruct）：<a href="https://modelscope.cn/models/LLM-Research/Meta-Llama-3-8B-Instruct/files" class="external">https://modelscope.cn/models/LLM-Research/Meta-Llama-3-8B-Instruct/files<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></li>
+<li>AutoDL 算力云：<a href="https://www.autodl.com/home" class="external">https://www.autodl.com/home<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></li>
+</ul>
+</li>
+</ul>
+<h3 id="模块-3chatgpt--rlhf-与-deepseek-前沿技术">模块 3：ChatGPT / RLHF 与 DeepSeek 前沿技术<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#模块-3chatgpt--rlhf-与-deepseek-前沿技术" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<ul>
+<li><strong>达成目标</strong>：
+<ul>
+<li>掌握 ChatGPT 四阶段训练脉络（预训练、有监督微调 SFT、奖励建模 RM、RLHF），理清奖励模型的数据构造与训练方式，以及 PPO 阶段各模型的分工与配合机制。</li>
+<li>掌握 DeepSeek-V3 / R1 的核心架构与对齐创新（MoE、MLA、MTP、GRPO）。</li>
+</ul>
+</li>
+<li><strong>学习与实操要点</strong>：
+<ul>
+<li>精读 InstructGPT 论文时只重点看 <code>Introduction</code>、<code>Methods</code> 与 <code>Experimental Details</code>，其余章节可跳过；英文阅读较慢可配合三步法读论文、alphaXiv（将链接中的 <code>arxiv</code> 替换为 <code>quickarxiv</code> 或使用 <code>alphaxiv.org/overview/</code>）以及李沐、Karpathy 的配套视频（Karpathy 侧重工业落地视角）。</li>
+<li>研读 RLHF 工程资料时重点补齐论文未详述的细节：奖励模型（RM）的成对偏好数据构造与训练流程、PPO 涉及的四个模型角色与协同逻辑；有代码基础可按模块理解 <code>Simple_RLHF</code>（单卡 4090 可跑通完整流程）。</li>
+<li>DeepSeek-V3 / R1 重点看 MoE、MLA、MTP 与 GRPO，配套代码用于辅助理解理论，不要求手写。</li>
+<li>赵老师强化学习入门（重点看 Policy Gradient 部分）仅建议计划做算法研究的同学选看，配套代码同样以理解为主；偏应用算法方向可直接跳过，不影响后续学习。</li>
+<li>本阶段仅将 InstructGPT 作为必读母文；走算法方向且时间充裕时，可选读 LLaMA 3、Qwen 3、GLM-5 技术报告及主流架构横向对比。</li>
+</ul>
+</li>
+<li><strong>本地笔记</strong>：<code>s01-04-ChatGPT与RLHF-PPO.md</code>、<code>s01-05-DeepSeek核心技术.md</code></li>
+<li><strong>参考链接</strong>：
+<ul>
+<li>InstructGPT 论文（必读）：<a href="https://arxiv.org/pdf/2203.02155.pdf" class="external">https://arxiv.org/pdf/2203.02155.pdf<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></li>
+<li>InstructGPT 配套精读（李沐）：<a href="https://www.bilibili.com/video/BV1hd4y187CR" class="external">https://www.bilibili.com/video/BV1hd4y187CR<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></li>
+<li>InstructGPT 工业落地讲解（Karpathy）：<a href="https://www.bilibili.com/video/BV1ts4y1T7UH" class="external">https://www.bilibili.com/video/BV1ts4y1T7UH<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></li>
+<li>三步法读论文：<a href="https://www.bilibili.com/video/BV1H44y1t75x" class="external">https://www.bilibili.com/video/BV1H44y1t75x<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></li>
+<li>论文快速解析工具（alphaXiv 示例）：<a href="https://www.alphaxiv.org/overview/2510.26692" class="external">https://www.alphaxiv.org/overview/2510.26692<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></li>
+<li>人人都能看懂的 PPO 原理与源码解读：<a href="https://zhuanlan.zhihu.com/p/677607581" class="external">https://zhuanlan.zhihu.com/p/677607581<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></li>
+<li>图解 RLHF：<a href="https://zhuanlan.zhihu.com/p/14569025663" class="external">https://zhuanlan.zhihu.com/p/14569025663<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></li>
+<li>轻量 RLHF 复现代码（Simple_RLHF）：<a href="https://github.com/lansinuote/Simple_RLHF?tab=readme-ov-file" class="external">https://github.com/lansinuote/Simple_RLHF?tab=readme-ov-file<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></li>
+<li>DeepSeek 核心技术拆解：<a href="https://www.bilibili.com/video/BV1RtNLeqEeu" class="external">https://www.bilibili.com/video/BV1RtNLeqEeu<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></li>
+<li>GRPO 精讲：<a href="https://www.bilibili.com/video/BV1LYQWYFE9S" class="external">https://www.bilibili.com/video/BV1LYQWYFE9S<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></li>
+<li>赵老师强化学习入门（可选，看 Policy Gradient）：<a href="https://www.bilibili.com/video/BV1sd4y167NS" class="external">https://www.bilibili.com/video/BV1sd4y167NS<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></li>
+<li>LLaMA 3 技术报告（可选，看 DPO）：<a href="https://arxiv.org/pdf/2407.21783" class="external">https://arxiv.org/pdf/2407.21783<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> （解读：<a href="https://zhuanlan.zhihu.com/p/712251536%EF%BC%89" class="external">https://zhuanlan.zhihu.com/p/712251536）<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></li>
+<li>Qwen 3 技术报告（可选，看技术流程图）：<a href="https://arxiv.org/pdf/2505.09388" class="external">https://arxiv.org/pdf/2505.09388<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> （解读：<a href="https://zhuanlan.zhihu.com/p/1905945819108079268%EF%BC%89" class="external">https://zhuanlan.zhihu.com/p/1905945819108079268）<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></li>
+<li>GLM-5 技术报告（可选，看 Agentic RL）：<a href="https://arxiv.org/abs/2602.15763" class="external">https://arxiv.org/abs/2602.15763<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> （解读：<a href="https://zhuanlan.zhihu.com/p/2010315149228147952%EF%BC%89" class="external">https://zhuanlan.zhihu.com/p/2010315149228147952）<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></li>
+<li>各家大模型架构横向对比（可选）：<a href="https://sebastianraschka.com/blog/2025/the-big-llm-architecture-comparison.html#6-qwen3" class="external">https://sebastianraschka.com/blog/2025/the-big-llm-architecture-comparison.html#6-qwen3<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></li>
+</ul>
+</li>
+</ul>
+<h3 id="模块-4hugging-face-transformers-工程实战">模块 4：Hugging Face Transformers 工程实战<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#模块-4hugging-face-transformers-工程实战" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+<ul>
+<li><strong>达成目标</strong>：熟悉 <code>transformers</code> 库加载模型与 Tokenizer 的基本用法，掌握微调预训练模型完成序列标注、翻译、文本摘要与生成式问答（QA）的端到端实战流程，并能迁移适配新数据集。</li>
+<li><strong>学习与实操要点</strong>：
+<ul>
+<li>视频教程重点学习<strong>基础入门篇（含环境安装）<strong>与</strong>实战演练篇中的文本摘要（T5 和 GLM）</strong>。</li>
+<li>对分布式训练感兴趣的同学可选看<strong>分布式训练篇（Accelerate + DeepSpeed）</strong>，教程其余章节不作为重点。</li>
+</ul>
+</li>
+<li><strong>本地笔记与代码</strong>：<code>s01-06-Mengzi-T5生成式问答实验.md</code>、<code>examples/t5-base/train/t5-base.ipynb</code>、<code>examples/transformers-code/</code></li>
+<li><strong>参考链接</strong>：
+<ul>
+<li>Transformers 库基础与案例实战教程：<a href="https://www.bilibili.com/video/BV1ma4y1g791/" class="external">https://www.bilibili.com/video/BV1ma4y1g791/<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></li>
+</ul>
+</li>
+</ul>
+<h2 id="三实战作业基于-mengzi-t5-base-的生成式问答">三、实战作业：基于 Mengzi-T5-Base 的生成式问答<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#三实战作业基于-mengzi-t5-base-的生成式问答" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<ul>
+<li><strong>任务目标</strong>：以 <code>mengzi-t5-base</code> 为基座模型，输入 <code>context</code> 与 <code>question</code> 生成 <code>answer</code>，在 DuReaderQG 数据集上完成端到端微调与指标评估，掌握将预训练模型迁移到新任务数据集的方法。</li>
+<li><strong>核心要求与验收指标</strong>：
+<ul>
+<li>跟读本地 Notebook 的 Tokenizer、Dataset、DataLoader、Accelerate 与手写训练循环。可用 Seq2SeqTrainer 复现同样的输入与标签口径。</li>
+<li>记录训练 Loss 和验证生成指标。若另跑验证交叉熵则单独报告。本地 Notebook 保存的是累计训练 Loss 和验证 BLEU。</li>
+<li>分开报告验证和测试。第 5 轮验证 BLEU-4 为 <strong>55.91</strong>，第 8 轮早停。测试集复算 BLEU-4 从 <strong>1.94</strong> 提升到 <strong>45.76</strong>，BLEU-1～4 的完整结果见 <a href="./s01-06-Mengzi-T5生成式问答实验" class="internal alias" data-slug="系统学习笔记/stage1-foundation/s01-06-Mengzi-T5生成式问答实验">s01-06</a>。</li>
+</ul>
+</li>
+<li><strong>代码与实验记录路径</strong>：<code>examples/t5-base/train/t5-base.ipynb</code>、<code>s01-06-Mengzi-T5生成式问答实验.md</code></li>
+<li><strong>作业资源</strong>：
+<ul>
+<li>ModelScope 模型（mengzi-t5-base）：<a href="https://modelscope.cn/models/langboat/mengzi-t5-base" class="external">https://modelscope.cn/models/langboat/mengzi-t5-base<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></li>
+<li>Langboat / Mengzi 仓库：<a href="https://github.com/Langboat/Mengzi" class="external">https://github.com/Langboat/Mengzi<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></li>
+<li>DuReaderQG 数据集：私有资源</li>
+</ul>
+</li>
+</ul>
+<h2 id="四知识点清单与掌握进度">四、知识点清单与掌握进度<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#四知识点清单与掌握进度" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>对应面试题库：<a href="../../面试专题/01-基础与Transformer架构/q01-01-Transformer架构与深度学习基础" class="internal alias" data-slug="面试专题/01-基础与Transformer架构/q01-01-Transformer架构与深度学习基础">01-基础与Transformer架构</a> ｜ <a href="../../面试专题/00-总目录" class="internal alias" data-slug="面试专题/00-总目录">面试总目录</a></p>
+<h3 id="模块-1大模型核心原理">模块 1：大模型核心原理<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#模块-1大模型核心原理" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th>知识点</th><th>核心要点</th><th>重要性 / 面试频率</th><th>已有笔记</th><th>已掌握 / 已手撕</th><th>业务应用记录</th></tr></thead><tbody><tr><td>语言模型演进与大模型基础</td><td>NNLM → Word2Vec → ELMo → Transformer → GPT、三类架构与 Cross-Attention 的 <mjx-container class="MathJax" jax="SVG"><svg style="vertical-align:-0.566ex;" xmlns="http://www.w3.org/2000/svg" width="7.803ex" height="2.262ex" role="img" focusable="false" viewBox="0 -750 3449 1000" xmlns:xlink="http://www.w3.org/1999/xlink"><defs><path id="MJX-1-TEX-I-1D444" d="M399 -80Q399 -47 400 -30T402 -11V-7L387 -11Q341 -22 303 -22Q208 -22 138 35T51 201Q50 209 50 244Q50 346 98 438T227 601Q351 704 476 704Q514 704 524 703Q621 689 680 617T740 435Q740 255 592 107Q529 47 461 16L444 8V3Q444 2 449 -24T470 -66T516 -82Q551 -82 583 -60T625 -3Q631 11 638 11Q647 11 649 2Q649 -6 639 -34T611 -100T557 -165T481 -194Q399 -194 399 -87V-80ZM636 468Q636 523 621 564T580 625T530 655T477 665Q429 665 379 640Q277 591 215 464T153 216Q153 110 207 59Q231 38 236 38V46Q236 86 269 120T347 155Q372 155 390 144T417 114T429 82T435 55L448 64Q512 108 557 185T619 334T636 468ZM314 18Q362 18 404 39L403 49Q399 104 366 115Q354 117 347 117Q344 117 341 117T337 118Q317 118 296 98T274 52Q274 18 314 18Z"></path><path id="MJX-1-TEX-N-2F" d="M423 750Q432 750 438 744T444 730Q444 725 271 248T92 -240Q85 -250 75 -250Q68 -250 62 -245T56 -231Q56 -221 230 257T407 740Q411 750 423 750Z"></path><path id="MJX-1-TEX-I-1D43E" d="M285 628Q285 635 228 637Q205 637 198 638T191 647Q191 649 193 661Q199 681 203 682Q205 683 214 683H219Q260 681 355 681Q389 681 418 681T463 682T483 682Q500 682 500 674Q500 669 497 660Q496 658 496 654T495 648T493 644T490 641T486 639T479 638T470 637T456 637Q416 636 405 634T387 623L306 305Q307 305 490 449T678 597Q692 611 692 620Q692 635 667 637Q651 637 651 648Q651 650 654 662T659 677Q662 682 676 682Q680 682 711 681T791 680Q814 680 839 681T869 682Q889 682 889 672Q889 650 881 642Q878 637 862 637Q787 632 726 586Q710 576 656 534T556 455L509 418L518 396Q527 374 546 329T581 244Q656 67 661 61Q663 59 666 57Q680 47 717 46H738Q744 38 744 37T741 19Q737 6 731 0H720Q680 3 625 3Q503 3 488 0H478Q472 6 472 9T474 27Q478 40 480 43T491 46H494Q544 46 544 71Q544 75 517 141T485 216L427 354L359 301L291 248L268 155Q245 63 245 58Q245 51 253 49T303 46H334Q340 37 340 35Q340 19 333 5Q328 0 317 0Q314 0 280 1T180 2Q118 2 85 2T49 1Q31 1 31 11Q31 13 34 25Q38 41 42 43T65 46Q92 46 125 49Q139 52 144 61Q147 65 216 339T285 628Z"></path><path id="MJX-1-TEX-I-1D449" d="M52 648Q52 670 65 683H76Q118 680 181 680Q299 680 320 683H330Q336 677 336 674T334 656Q329 641 325 637H304Q282 635 274 635Q245 630 242 620Q242 618 271 369T301 118L374 235Q447 352 520 471T595 594Q599 601 599 609Q599 633 555 637Q537 637 537 648Q537 649 539 661Q542 675 545 679T558 683Q560 683 570 683T604 682T668 681Q737 681 755 683H762Q769 676 769 672Q769 655 760 640Q757 637 743 637Q730 636 719 635T698 630T682 623T670 615T660 608T652 599T645 592L452 282Q272 -9 266 -16Q263 -18 259 -21L241 -22H234Q216 -22 216 -15Q213 -9 177 305Q139 623 138 626Q133 637 76 637H59Q52 642 52 648Z"></path></defs><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mi"><use data-c="1D444" xlink:href="#MJX-1-TEX-I-1D444"></use></g><g data-mml-node="TeXAtom" data-mjx-texclass="ORD" transform="translate(791,0)"><g data-mml-node="mo"><use data-c="2F" xlink:href="#MJX-1-TEX-N-2F"></use></g></g><g data-mml-node="mi" transform="translate(1291,0)"><use data-c="1D43E" xlink:href="#MJX-1-TEX-I-1D43E"></use></g><g data-mml-node="TeXAtom" data-mjx-texclass="ORD" transform="translate(2180,0)"><g data-mml-node="mo"><use data-c="2F" xlink:href="#MJX-1-TEX-N-2F"></use></g></g><g data-mml-node="mi" transform="translate(2680,0)"><use data-c="1D449" xlink:href="#MJX-1-TEX-I-1D449"></use></g></g></g></svg></mjx-container> 来源、GPT 的下一 token 训练目标与自回归生成</td><td>必学 / 高</td><td><a href="./s01-01-大模型核心原理" class="internal alias" data-slug="系统学习笔记/stage1-foundation/s01-01-大模型核心原理">s01-01</a></td><td>已掌握</td><td>Qwen3-VL Decoder-only 架构认知</td></tr><tr><td>归一化机制与 Mask / Teacher Forcing</td><td>BatchNorm vs LayerNorm vs RMSNorm 轴向差异、Pre/Post-Norm、Padding/Causal Mask 与右移</td><td>必学 / 高</td><td><a href="./s01-01-大模型核心原理" class="internal alias" data-slug="系统学习笔记/stage1-foundation/s01-01-大模型核心原理">s01-01</a>、<a href="./s01-02-Transformer原理与手写实现" class="internal alias" data-slug="系统学习笔记/stage1-foundation/s01-02-Transformer原理与手写实现">s01-02</a>、<a href="./s01-03-LLaMA3与现代LLM架构手写" class="internal alias" data-slug="系统学习笔记/stage1-foundation/s01-03-LLaMA3与现代LLM架构手写">s01-03</a></td><td>已掌握</td><td>Assistant-only Loss Masking</td></tr></tbody></table></div>
+<p>模块 1 的六项学习与自测已完成。组合掩码的可见位置和全屏蔽行，放到模块 2 的注意力实现中再用代码核对。</p>
+<h4 id="学习顺序">学习顺序<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#学习顺序" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h4>
+<ol>
+<li><strong>语言模型演进</strong>。用短句走过 NNLM、CBOW、Skip-gram 的输入和预测目标，再看 ELMo 怎样让同一个词在不同句子里得到不同的表征。 <a href="./s01-01-大模型核心原理#二语言模型演进" class="internal alias" data-slug="系统学习笔记/stage1-foundation/s01-01-大模型核心原理">s01-01 第二章 §1–4「语言模型演进」</a></li>
+<li><strong>自注意力</strong>。沿两个 token 的算例，从 <mjx-container class="MathJax" jax="SVG"><svg style="vertical-align:0;" xmlns="http://www.w3.org/2000/svg" width="1.928ex" height="1.545ex" role="img" focusable="false" viewBox="0 -683 852 683" xmlns:xlink="http://www.w3.org/1999/xlink"><defs><path id="MJX-2-TEX-I-1D44B" d="M42 0H40Q26 0 26 11Q26 15 29 27Q33 41 36 43T55 46Q141 49 190 98Q200 108 306 224T411 342Q302 620 297 625Q288 636 234 637H206Q200 643 200 645T202 664Q206 677 212 683H226Q260 681 347 681Q380 681 408 681T453 682T473 682Q490 682 490 671Q490 670 488 658Q484 643 481 640T465 637Q434 634 411 620L488 426L541 485Q646 598 646 610Q646 628 622 635Q617 635 609 637Q594 637 594 648Q594 650 596 664Q600 677 606 683H618Q619 683 643 683T697 681T738 680Q828 680 837 683H845Q852 676 852 672Q850 647 840 637H824Q790 636 763 628T722 611T698 593L687 584Q687 585 592 480L505 384Q505 383 536 304T601 142T638 56Q648 47 699 46Q734 46 734 37Q734 35 732 23Q728 7 725 4T711 1Q708 1 678 1T589 2Q528 2 496 2T461 1Q444 1 444 10Q444 11 446 25Q448 35 450 39T455 44T464 46T480 47T506 54Q523 62 523 64Q522 64 476 181L429 299Q241 95 236 84Q232 76 232 72Q232 53 261 47Q262 47 267 47T273 46Q276 46 277 46T280 45T283 42T284 35Q284 26 282 19Q279 6 276 4T261 1Q258 1 243 1T201 2T142 2Q64 2 42 0Z"></path></defs><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mi"><use data-c="1D44B" xlink:href="#MJX-2-TEX-I-1D44B"></use></g></g></g></svg></mjx-container> 投影到 <mjx-container class="MathJax" jax="SVG"><svg style="vertical-align:-0.439ex;" xmlns="http://www.w3.org/2000/svg" width="7.553ex" height="2.032ex" role="img" focusable="false" viewBox="0 -704 3338.3 898" xmlns:xlink="http://www.w3.org/1999/xlink"><defs><path id="MJX-3-TEX-I-1D444" d="M399 -80Q399 -47 400 -30T402 -11V-7L387 -11Q341 -22 303 -22Q208 -22 138 35T51 201Q50 209 50 244Q50 346 98 438T227 601Q351 704 476 704Q514 704 524 703Q621 689 680 617T740 435Q740 255 592 107Q529 47 461 16L444 8V3Q444 2 449 -24T470 -66T516 -82Q551 -82 583 -60T625 -3Q631 11 638 11Q647 11 649 2Q649 -6 639 -34T611 -100T557 -165T481 -194Q399 -194 399 -87V-80ZM636 468Q636 523 621 564T580 625T530 655T477 665Q429 665 379 640Q277 591 215 464T153 216Q153 110 207 59Q231 38 236 38V46Q236 86 269 120T347 155Q372 155 390 144T417 114T429 82T435 55L448 64Q512 108 557 185T619 334T636 468ZM314 18Q362 18 404 39L403 49Q399 104 366 115Q354 117 347 117Q344 117 341 117T337 118Q317 118 296 98T274 52Q274 18 314 18Z"></path><path id="MJX-3-TEX-N-2C" d="M78 35T78 60T94 103T137 121Q165 121 187 96T210 8Q210 -27 201 -60T180 -117T154 -158T130 -185T117 -194Q113 -194 104 -185T95 -172Q95 -168 106 -156T131 -126T157 -76T173 -3V9L172 8Q170 7 167 6T161 3T152 1T140 0Q113 0 96 17Z"></path><path id="MJX-3-TEX-I-1D43E" d="M285 628Q285 635 228 637Q205 637 198 638T191 647Q191 649 193 661Q199 681 203 682Q205 683 214 683H219Q260 681 355 681Q389 681 418 681T463 682T483 682Q500 682 500 674Q500 669 497 660Q496 658 496 654T495 648T493 644T490 641T486 639T479 638T470 637T456 637Q416 636 405 634T387 623L306 305Q307 305 490 449T678 597Q692 611 692 620Q692 635 667 637Q651 637 651 648Q651 650 654 662T659 677Q662 682 676 682Q680 682 711 681T791 680Q814 680 839 681T869 682Q889 682 889 672Q889 650 881 642Q878 637 862 637Q787 632 726 586Q710 576 656 534T556 455L509 418L518 396Q527 374 546 329T581 244Q656 67 661 61Q663 59 666 57Q680 47 717 46H738Q744 38 744 37T741 19Q737 6 731 0H720Q680 3 625 3Q503 3 488 0H478Q472 6 472 9T474 27Q478 40 480 43T491 46H494Q544 46 544 71Q544 75 517 141T485 216L427 354L359 301L291 248L268 155Q245 63 245 58Q245 51 253 49T303 46H334Q340 37 340 35Q340 19 333 5Q328 0 317 0Q314 0 280 1T180 2Q118 2 85 2T49 1Q31 1 31 11Q31 13 34 25Q38 41 42 43T65 46Q92 46 125 49Q139 52 144 61Q147 65 216 339T285 628Z"></path><path id="MJX-3-TEX-I-1D449" d="M52 648Q52 670 65 683H76Q118 680 181 680Q299 680 320 683H330Q336 677 336 674T334 656Q329 641 325 637H304Q282 635 274 635Q245 630 242 620Q242 618 271 369T301 118L374 235Q447 352 520 471T595 594Q599 601 599 609Q599 633 555 637Q537 637 537 648Q537 649 539 661Q542 675 545 679T558 683Q560 683 570 683T604 682T668 681Q737 681 755 683H762Q769 676 769 672Q769 655 760 640Q757 637 743 637Q730 636 719 635T698 630T682 623T670 615T660 608T652 599T645 592L452 282Q272 -9 266 -16Q263 -18 259 -21L241 -22H234Q216 -22 216 -15Q213 -9 177 305Q139 623 138 626Q133 637 76 637H59Q52 642 52 648Z"></path></defs><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mi"><use data-c="1D444" xlink:href="#MJX-3-TEX-I-1D444"></use></g><g data-mml-node="mo" transform="translate(791,0)"><use data-c="2C" xlink:href="#MJX-3-TEX-N-2C"></use></g><g data-mml-node="mi" transform="translate(1235.7,0)"><use data-c="1D43E" xlink:href="#MJX-3-TEX-I-1D43E"></use></g><g data-mml-node="mo" transform="translate(2124.7,0)"><use data-c="2C" xlink:href="#MJX-3-TEX-N-2C"></use></g><g data-mml-node="mi" transform="translate(2569.3,0)"><use data-c="1D449" xlink:href="#MJX-3-TEX-I-1D449"></use></g></g></g></svg></mjx-container>，逐步算分数、Softmax 和加权输出。结合单头图和并行图，分清矩阵行列对应的位置，以及多行并行时的总工作量。 <a href="./s01-01-大模型核心原理#三attention-注意力机制" class="internal alias" data-slug="系统学习笔记/stage1-foundation/s01-01-大模型核心原理">s01-01 第三章 §1–4「Attention 注意力机制」</a></li>
+<li><strong>Transformer 数据流与三类架构</strong>。用翻译例子走过 Encoder、Decoder 和 Cross-Attention，追踪每处 <mjx-container class="MathJax" jax="SVG"><svg style="vertical-align:-0.439ex;" xmlns="http://www.w3.org/2000/svg" width="7.553ex" height="2.032ex" role="img" focusable="false" viewBox="0 -704 3338.3 898" xmlns:xlink="http://www.w3.org/1999/xlink"><defs><path id="MJX-4-TEX-I-1D444" d="M399 -80Q399 -47 400 -30T402 -11V-7L387 -11Q341 -22 303 -22Q208 -22 138 35T51 201Q50 209 50 244Q50 346 98 438T227 601Q351 704 476 704Q514 704 524 703Q621 689 680 617T740 435Q740 255 592 107Q529 47 461 16L444 8V3Q444 2 449 -24T470 -66T516 -82Q551 -82 583 -60T625 -3Q631 11 638 11Q647 11 649 2Q649 -6 639 -34T611 -100T557 -165T481 -194Q399 -194 399 -87V-80ZM636 468Q636 523 621 564T580 625T530 655T477 665Q429 665 379 640Q277 591 215 464T153 216Q153 110 207 59Q231 38 236 38V46Q236 86 269 120T347 155Q372 155 390 144T417 114T429 82T435 55L448 64Q512 108 557 185T619 334T636 468ZM314 18Q362 18 404 39L403 49Q399 104 366 115Q354 117 347 117Q344 117 341 117T337 118Q317 118 296 98T274 52Q274 18 314 18Z"></path><path id="MJX-4-TEX-N-2C" d="M78 35T78 60T94 103T137 121Q165 121 187 96T210 8Q210 -27 201 -60T180 -117T154 -158T130 -185T117 -194Q113 -194 104 -185T95 -172Q95 -168 106 -156T131 -126T157 -76T173 -3V9L172 8Q170 7 167 6T161 3T152 1T140 0Q113 0 96 17Z"></path><path id="MJX-4-TEX-I-1D43E" d="M285 628Q285 635 228 637Q205 637 198 638T191 647Q191 649 193 661Q199 681 203 682Q205 683 214 683H219Q260 681 355 681Q389 681 418 681T463 682T483 682Q500 682 500 674Q500 669 497 660Q496 658 496 654T495 648T493 644T490 641T486 639T479 638T470 637T456 637Q416 636 405 634T387 623L306 305Q307 305 490 449T678 597Q692 611 692 620Q692 635 667 637Q651 637 651 648Q651 650 654 662T659 677Q662 682 676 682Q680 682 711 681T791 680Q814 680 839 681T869 682Q889 682 889 672Q889 650 881 642Q878 637 862 637Q787 632 726 586Q710 576 656 534T556 455L509 418L518 396Q527 374 546 329T581 244Q656 67 661 61Q663 59 666 57Q680 47 717 46H738Q744 38 744 37T741 19Q737 6 731 0H720Q680 3 625 3Q503 3 488 0H478Q472 6 472 9T474 27Q478 40 480 43T491 46H494Q544 46 544 71Q544 75 517 141T485 216L427 354L359 301L291 248L268 155Q245 63 245 58Q245 51 253 49T303 46H334Q340 37 340 35Q340 19 333 5Q328 0 317 0Q314 0 280 1T180 2Q118 2 85 2T49 1Q31 1 31 11Q31 13 34 25Q38 41 42 43T65 46Q92 46 125 49Q139 52 144 61Q147 65 216 339T285 628Z"></path><path id="MJX-4-TEX-I-1D449" d="M52 648Q52 670 65 683H76Q118 680 181 680Q299 680 320 683H330Q336 677 336 674T334 656Q329 641 325 637H304Q282 635 274 635Q245 630 242 620Q242 618 271 369T301 118L374 235Q447 352 520 471T595 594Q599 601 599 609Q599 633 555 637Q537 637 537 648Q537 649 539 661Q542 675 545 679T558 683Q560 683 570 683T604 682T668 681Q737 681 755 683H762Q769 676 769 672Q769 655 760 640Q757 637 743 637Q730 636 719 635T698 630T682 623T670 615T660 608T652 599T645 592L452 282Q272 -9 266 -16Q263 -18 259 -21L241 -22H234Q216 -22 216 -15Q213 -9 177 305Q139 623 138 626Q133 637 76 637H59Q52 642 52 648Z"></path></defs><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mi"><use data-c="1D444" xlink:href="#MJX-4-TEX-I-1D444"></use></g><g data-mml-node="mo" transform="translate(791,0)"><use data-c="2C" xlink:href="#MJX-4-TEX-N-2C"></use></g><g data-mml-node="mi" transform="translate(1235.7,0)"><use data-c="1D43E" xlink:href="#MJX-4-TEX-I-1D43E"></use></g><g data-mml-node="mo" transform="translate(2124.7,0)"><use data-c="2C" xlink:href="#MJX-4-TEX-N-2C"></use></g><g data-mml-node="mi" transform="translate(2569.3,0)"><use data-c="1D449" xlink:href="#MJX-4-TEX-I-1D449"></use></g></g></g></svg></mjx-container> 的来源，再看 BERT、T5、GPT 的结构差异。归一化公式放在第 6 项。 <a href="./s01-01-大模型核心原理#四transformer-架构" class="internal alias" data-slug="系统学习笔记/stage1-foundation/s01-01-大模型核心原理">s01-01 第四章 §1–3「Transformer 架构」</a> · <a href="./s01-01-大模型核心原理#1-三类主流架构对比" class="internal alias" data-slug="系统学习笔记/stage1-foundation/s01-01-大模型核心原理">第五章 §1「三类主流架构对比」</a></li>
+<li><strong>GPT 的训练目标与生成</strong>。手算下一 token 的交叉熵，再用同一序列走两步生成，理解训练时的并行计算和生成时的逐步依赖。 <a href="./s01-01-大模型核心原理#2-大模型训练四阶段范式" class="internal alias" data-slug="系统学习笔记/stage1-foundation/s01-01-大模型核心原理">s01-01 第一章 §2 的预训练一行</a> · <a href="./s01-01-大模型核心原理#2-decoder-only-成为大语言模型主流的原因" class="internal alias" data-slug="系统学习笔记/stage1-foundation/s01-01-大模型核心原理">第五章 §2「Decoder-only 成为大语言模型主流的原因」</a> · <a href="./s01-01-大模型核心原理#4-gpt-的训练目标与生成流程" class="internal alias" data-slug="系统学习笔记/stage1-foundation/s01-01-大模型核心原理">§4「GPT 的训练目标与生成流程」</a></li>
+<li><strong>Mask 与 Teacher Forcing</strong>。画出带 <code>&lt;PAD></code> 的短序列中各位置的可见范围，逐行看 Causal Mask 和 Padding Mask 如何叠加，再对齐右移后的输入和标签。 <a href="./s01-01-大模型核心原理#5-masked-self-attention掩码自注意力" class="internal alias" data-slug="系统学习笔记/stage1-foundation/s01-01-大模型核心原理">s01-01 第三章 §5「Masked Self-Attention」</a> · <a href="./s01-01-大模型核心原理#5-核心概念问答" class="internal alias" data-slug="系统学习笔记/stage1-foundation/s01-01-大模型核心原理">第四章 §5 的第一问</a> · <a href="./s01-02-Transformer原理与手写实现#5-mask-掩码机制" class="internal alias" data-slug="系统学习笔记/stage1-foundation/s01-02-Transformer原理与手写实现">s01-02 第一章 §5「Mask 掩码机制」</a></li>
+<li><strong>归一化与残差</strong>。用小矩阵算清 BatchNorm、LayerNorm、RMSNorm 计算统计量时分别经过哪些轴，再顺着残差连接比较 Pre-Norm 和 Post-Norm 的计算顺序。 <a href="./s01-01-大模型核心原理#2-encoder-内部结构" class="internal alias" data-slug="系统学习笔记/stage1-foundation/s01-01-大模型核心原理">s01-01 第四章 §2「Encoder 内部结构」</a> · <a href="./s01-02-Transformer原理与手写实现#3-residual-connection--layer-norm" class="internal alias" data-slug="系统学习笔记/stage1-foundation/s01-02-Transformer原理与手写实现">s01-02 第一章 §3「Residual Connection &amp; Layer Norm」</a> · <a href="./s01-03-LLaMA3与现代LLM架构手写#1-rmsnormroot-mean-square-layer-normalization" class="internal alias" data-slug="系统学习笔记/stage1-foundation/s01-03-LLaMA3与现代LLM架构手写">s01-03 第二章 §1「RMSNorm」</a></li>
+</ol>
+<h3 id="模块-2手撕-transformer-与现代-llmllama-3-范式-1">模块 2：手撕 Transformer 与现代 LLM（LLaMA 3 范式）<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#模块-2手撕-transformer-与现代-llmllama-3-范式-1" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th>知识点</th><th>核心要点</th><th>重要性 / 面试频率</th><th>已有笔记</th><th>已掌握 / 已手撕</th><th>业务应用记录</th></tr></thead><tbody><tr><td>Multi-Head Self-Attention 手写</td><td>方差缩放、并行投影与拆头、逐行归一化、全屏蔽行处理</td><td>必学/ 高</td><td><a href="./s01-02-Transformer原理与手写实现" class="internal alias" data-slug="系统学习笔记/stage1-foundation/s01-02-Transformer原理与手写实现">s01-02</a></td><td>待手撕</td><td>底座核心模块</td></tr><tr><td>位置编码（三角函数与 RoPE）</td><td>Sinusoidal 相对位置线性性、RoPE 二维旋转机制与长上下文外推概念</td><td>必学 / 高</td><td><a href="./s01-02-Transformer原理与手写实现" class="internal alias" data-slug="系统学习笔记/stage1-foundation/s01-02-Transformer原理与手写实现">s01-02</a>、<a href="./s01-03-LLaMA3与现代LLM架构手写" class="internal alias" data-slug="系统学习笔记/stage1-foundation/s01-03-LLaMA3与现代LLM架构手写">s01-03</a></td><td>未学</td><td>Qwen3 内置旋转位置编码</td></tr><tr><td>FFN、残差、标准化与 LLaMA 3 组件</td><td>Positionwise FFN、SwiGLU、Pre-RMSNorm、GQA 与 KV Cache 形状、整段与分块前向核对</td><td>必学 / 高</td><td><a href="./s01-02-Transformer原理与手写实现" class="internal alias" data-slug="系统学习笔记/stage1-foundation/s01-02-Transformer原理与手写实现">s01-02</a>、<a href="./s01-03-LLaMA3与现代LLM架构手写" class="internal alias" data-slug="系统学习笔记/stage1-foundation/s01-03-LLaMA3与现代LLM架构手写">s01-03</a></td><td>未学</td><td>Qwen3 基座内置（GQA / SwiGLU）</td></tr></tbody></table></div>
+<h4 id="学习顺序-1">学习顺序<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#学习顺序-1" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h4>
+<p>前五项用 PyTorch 拼出原版 Encoder–Decoder，后三项改用小尺寸的 Decoder-only 模型。多头注意力要能关掉笔记从空白写出；其他组件可以对照笔记实现，重点是能解释每次维度变化，并用输出验证。</p>
+<ol>
+<li><strong>单头注意力与 Mask</strong>。读 <a href="./s01-02-Transformer原理与手写实现" class="internal alias" data-slug="系统学习笔记/stage1-foundation/s01-02-Transformer原理与手写实现">s01-02</a> 第一章 §1.1–1.4、§5.1–5.3。写缩放点积注意力、Padding Mask、Causal Mask 和组合掩码。用带填充的短序列打印每个 Query 的权重，检查被遮住的位置为零、有效行和为 1、全屏蔽行的权重与加权输出为零。</li>
+<li><strong>空白手写多头注意力</strong>。读 s01-02 第一章 §1.5。先跟着笔记写投影、拆头、调用注意力、合头和输出投影，再关掉笔记独立写出 <code>MultiHeadAttention</code>。分别跑自注意力与交叉注意力；用笔记的两个 Query、三个 Key、两个头，核对分数形状为 <code>(1,2,2,3)</code>，最终输出为 <code>(1,2,4)</code>。</li>
+<li><strong>词向量、正弦位置编码与右移</strong>。读 s01-02 第一章 §4.1、§4.3–4.4。用已有 token ID 写 Embedding 和正弦余弦位置编码，再构造右移后的目标输入。打印同一 token 放在两个位置时的向量，以及每个目标位置对应的标签；用一对正余弦核对固定位置偏移的线性关系。</li>
+<li><strong>FFN、残差与 EncoderLayer</strong>。读 s01-02 第一章 §2、§3.1–3.3，接第二章 §1。实现逐位置 FFN 和 LayerNorm，把多头注意力与 FFN 接成一个 Post-Norm EncoderLayer。逐处打印残差相加两侧的形状；用一行各特征相同的输入，验证自写 LayerNorm 的输出等于偏置。</li>
+<li><strong>组装 Encoder–Decoder</strong>。读 s01-02 第二章 §2–4、第三章 §1–2，回看第一章 §4.2。写 DecoderLayer、层堆叠和词表输出层，复用前四项代码。用源句与目标句长度不同的小批量跑一次前向，核对交叉注意力的两个长度、输出 <code>(B,L_tgt,V_tgt)</code>，再用对齐标签算一次忽略填充位置的交叉熵。</li>
+<li><strong>从原版子层换到 Pre-RMSNorm 与 SwiGLU</strong>。读 <a href="./s01-03-LLaMA3与现代LLM架构手写" class="internal alias" data-slug="系统学习笔记/stage1-foundation/s01-03-LLaMA3与现代LLM架构手写">s01-03</a> 第一章、第二章 §1–2。对照笔记写 RMSNorm 和 SwiGLU，将二者接成 FFN 残差分支。打印门控、上投影与下投影的形状，确认门控乘法发生在中间维，回到隐藏维后才能加回输入。</li>
+<li><strong>RoPE 与位置偏移</strong>。读 s01-03 第二章 §3，对照 s01-02 第一章 §4.3。写频率表和旋转 Q、K 的函数，先用一对特征验证旋转前后长度一致，再把 Q、K 的位置一起平移，核对点积。结合笔记区分“点积依赖相对位置”和“模型在更长序列上仍有好效果”。</li>
+<li><strong>GQA、KV Cache 与 Mini-LLaMA</strong>。读 s01-03 第二章 §4、第三章。对照笔记接好分组查询和逐层缓存，组装小模型。缓存按 KV 头数保存，计算注意力时再扩展到 Query 头数。用同一串 token 跑整段前向，再按笔记拆成 16 个提示 token、1 个续写 token、2 个续写 token；打印缓存写入区间，用 <code>torch.testing.assert_close</code> 逐段核对 logits。</li>
+</ol>
+<p>原版实现可对照学习指导第二部分列出的 Transformer Notebook。小模型通过后，可用第三章的 8B 形状表对照 <code>llama3-from-scratch</code> 的中间结果；实际加载权重按设备条件选做。s01-03 第四章架构对比选读，MoE 的实现细节随模块 3 的 DeepSeek 专题学习。</p>
+<h3 id="模块-3chatgpt--rlhf-与-deepseek-前沿技术-1">模块 3：ChatGPT / RLHF 与 DeepSeek 前沿技术<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#模块-3chatgpt--rlhf-与-deepseek-前沿技术-1" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th>知识点</th><th>核心要点</th><th>重要性 / 面试频率</th><th>已有笔记</th><th>已掌握 / 已手撕</th><th>业务应用记录</th></tr></thead><tbody><tr><td>InstructGPT 论文与 ChatGPT 四阶段</td><td>RM 偏好对与组内平均、PPO 四模型、旧策略与参考策略、KL 奖励、GAE 与 PPO-ptx</td><td>必学 / 高</td><td><a href="./s01-04-ChatGPT与RLHF-PPO" class="internal alias" data-slug="系统学习笔记/stage1-foundation/s01-04-ChatGPT与RLHF-PPO">s01-04</a></td><td>待补齐</td><td>SFT + Assistant-only Mask</td></tr><tr><td>DeepSeek 前沿技术与 GRPO</td><td>MoE 选路与加权、MLA 的 576 维缓存、MTP 训练标签、GRPO 组内优势与 R1 训练流程</td><td>必学 / 高</td><td><a href="./s01-05-DeepSeek核心技术" class="internal alias" data-slug="系统学习笔记/stage1-foundation/s01-05-DeepSeek核心技术">s01-05</a></td><td>待巩固</td><td>高优扩展：RLVR / GRPO</td></tr></tbody></table></div>
+<h3 id="模块-4hugging-face-transformers-工程实战-1">模块 4：Hugging Face Transformers 工程实战<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#模块-4hugging-face-transformers-工程实战-1" class="internal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th>知识点</th><th>核心要点</th><th>重要性 / 面试频率</th><th>已有笔记</th><th>已掌握 / 已手撕</th><th>业务应用记录</th></tr></thead><tbody><tr><td>微调预训练模型与 NLP 生成实战</td><td><code>transformers</code> 标准化流程、文本摘要（T5/GLM）与生成式 QA 微调、收敛曲线与 BLEU-1～4 评估</td><td>必学 / 高</td><td><a href="./s01-06-Mengzi-T5生成式问答实验" class="internal alias" data-slug="系统学习笔记/stage1-foundation/s01-06-Mengzi-T5生成式问答实验">s01-06</a></td><td>实验已完成</td><td>DeepSpeed ZeRO-2 多卡训练</td></tr></tbody></table></div><style>
+mjx-container[jax=&quot;SVG&quot;] {
+  direction: ltr;
+}
+
+mjx-container[jax=&quot;SVG&quot;] > svg {
+  overflow: visible;
+  min-height: 1px;
+  min-width: 1px;
+}
+
+mjx-container[jax=&quot;SVG&quot;] > svg a {
+  fill: blue;
+  stroke: blue;
+}
+
+mjx-container[jax=&quot;SVG&quot;][display=&quot;true&quot;] {
+  display: block;
+  text-align: center;
+  margin: 1em 0;
+}
+
+mjx-container[jax=&quot;SVG&quot;][display=&quot;true&quot;][width=&quot;full&quot;] {
+  display: flex;
+}
+
+mjx-container[jax=&quot;SVG&quot;][justify=&quot;left&quot;] {
+  text-align: left;
+}
+
+mjx-container[jax=&quot;SVG&quot;][justify=&quot;right&quot;] {
+  text-align: right;
+}
+
+g[data-mml-node=&quot;merror&quot;] > g {
+  fill: red;
+  stroke: red;
+}
+
+g[data-mml-node=&quot;merror&quot;] > rect[data-background] {
+  fill: yellow;
+  stroke: none;
+}
+
+g[data-mml-node=&quot;mtable&quot;] > line[data-line], svg[data-table] > g > line[data-line] {
+  stroke-width: 70px;
+  fill: none;
+}
+
+g[data-mml-node=&quot;mtable&quot;] > rect[data-frame], svg[data-table] > g > rect[data-frame] {
+  stroke-width: 70px;
+  fill: none;
+}
+
+g[data-mml-node=&quot;mtable&quot;] > .mjx-dashed, svg[data-table] > g > .mjx-dashed {
+  stroke-dasharray: 140;
+}
+
+g[data-mml-node=&quot;mtable&quot;] > .mjx-dotted, svg[data-table] > g > .mjx-dotted {
+  stroke-linecap: round;
+  stroke-dasharray: 0,140;
+}
+
+g[data-mml-node=&quot;mtable&quot;] > g > svg {
+  overflow: visible;
+}
+
+[jax=&quot;SVG&quot;] mjx-tool {
+  display: inline-block;
+  position: relative;
+  width: 0;
+  height: 0;
+}
+
+[jax=&quot;SVG&quot;] mjx-tool > mjx-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+mjx-tool > mjx-tip {
+  display: inline-block;
+  padding: .2em;
+  border: 1px solid #888;
+  font-size: 70%;
+  background-color: #F8F8F8;
+  color: black;
+  box-shadow: 2px 2px 5px #AAAAAA;
+}
+
+g[data-mml-node=&quot;maction&quot;][data-toggle] {
+  cursor: pointer;
+}
+
+mjx-status {
+  display: block;
+  position: fixed;
+  left: 1em;
+  bottom: 1em;
+  min-width: 25%;
+  padding: .2em .4em;
+  border: 1px solid #888;
+  font-size: 90%;
+  background-color: #F8F8F8;
+  color: black;
+}
+
+foreignObject[data-mjx-xml] {
+  font-family: initial;
+  line-height: normal;
+  overflow: visible;
+}
+
+mjx-container[jax=&quot;SVG&quot;] path[data-c], mjx-container[jax=&quot;SVG&quot;] use[data-c] {
+  stroke-width: 3;
+}
+</style></article><div class="page-listing"><p>此文件夹下有6条笔记。</p><div><ul class="section-ul"><li class="section-li"><div class="section"><p class="meta"><time datetime="2026-12-06T03:53:29.512Z">2026年12月06日</time></p><div class="desc"><h3><a href="../../系统学习笔记/stage1-foundation/s01-01-大模型核心原理" class="internal">s01-01 · 大模型核心原理</a></h3></div><ul class="tags"></ul></div></li><li class="section-li"><div class="section"><p class="meta"><time datetime="2026-12-06T03:53:29.518Z">2026年12月06日</time></p><div class="desc"><h3><a href="../../系统学习笔记/stage1-foundation/s01-02-Transformer原理与手写实现" class="internal">s01-02 · Transformer 原理与 PyTorch 手写实现</a></h3></div><ul class="tags"></ul></div></li><li class="section-li"><div class="section"><p class="meta"><time datetime="2026-12-06T03:53:29.522Z">2026年12月06日</time></p><div class="desc"><h3><a href="../../系统学习笔记/stage1-foundation/s01-03-LLaMA3与现代LLM架构手写" class="internal">s01-03 · 03 · LLaMA 3 与现代 LLM 架构手写实现</a></h3></div><ul class="tags"></ul></div></li><li class="section-li"><div class="section"><p class="meta"><time datetime="2026-12-06T03:53:29.524Z">2026年12月06日</time></p><div class="desc"><h3><a href="../../系统学习笔记/stage1-foundation/s01-04-ChatGPT与RLHF-PPO" class="internal">s01-04 · ChatGPT（InstructGPT 与 RLHF / PPO 笔记）</a></h3></div><ul class="tags"></ul></div></li><li class="section-li"><div class="section"><p class="meta"><time datetime="2026-12-06T03:53:29.527Z">2026年12月06日</time></p><div class="desc"><h3><a href="../../系统学习笔记/stage1-foundation/s01-05-DeepSeek核心技术" class="internal">s01-05 · DeepSeek 核心技术创新拆解（MoE / MLA / MTP / GRPO）</a></h3></div><ul class="tags"></ul></div></li><li class="section-li"><div class="section"><p class="meta"><time datetime="2026-12-06T03:53:29.528Z">2026年12月06日</time></p><div class="desc"><h3><a href="../../系统学习笔记/stage1-foundation/s01-06-Mengzi-T5生成式问答实验" class="internal">s01-06 · Mengzi-T5 生成式问答实验记录</a></h3></div><ul class="tags"></ul></div></li></ul></div></div></div><hr/><div class="page-footer"></div></div><div class="right sidebar"></div><footer class><p>Created with <a href="https://quartz.jzhao.xyz/">Quartz v4.5.2</a> © 2026</p><ul></ul></footer></div></div></body><script type="application/javascript">function n(){let t=this.parentElement;t.classList.toggle("is-collapsed");let e=t.getElementsByClassName("callout-content")[0];if(!e)return;let l=t.classList.contains("is-collapsed");e.style.gridTemplateRows=l?"0fr":"1fr"}function c(){let t=document.getElementsByClassName("callout is-collapsible");for(let e of t){let l=e.getElementsByClassName("callout-title")[0],s=e.getElementsByClassName("callout-content")[0];if(!l||!s)continue;l.addEventListener("click",n),window.addCleanup(()=>l.removeEventListener("click",n));let o=e.classList.contains("is-collapsed");s.style.gridTemplateRows=o?"0fr":"1fr"}}document.addEventListener("nav",c);
+</script><script type="module">function f(i,e){if(!i)return;function r(o){o.target===this&&(o.preventDefault(),o.stopPropagation(),e())}function t(o){o.key.startsWith("Esc")&&(o.preventDefault(),e())}i?.addEventListener("click",r),window.addCleanup(()=>i?.removeEventListener("click",r)),document.addEventListener("keydown",t),window.addCleanup(()=>document.removeEventListener("keydown",t))}function y(i){for(;i.firstChild;)i.removeChild(i.firstChild)}var h=class{constructor(e,r){this.container=e;this.content=r;this.setupEventListeners(),this.setupNavigationControls(),this.resetTransform()}isDragging=!1;startPan={x:0,y:0};currentPan={x:0,y:0};scale=1;MIN_SCALE=.5;MAX_SCALE=3;cleanups=[];setupEventListeners(){let e=this.onMouseDown.bind(this),r=this.onMouseMove.bind(this),t=this.onMouseUp.bind(this),o=this.resetTransform.bind(this);this.container.addEventListener("mousedown",e),document.addEventListener("mousemove",r),document.addEventListener("mouseup",t),window.addEventListener("resize",o),this.cleanups.push(()=>this.container.removeEventListener("mousedown",e),()=>document.removeEventListener("mousemove",r),()=>document.removeEventListener("mouseup",t),()=>window.removeEventListener("resize",o))}cleanup(){for(let e of this.cleanups)e()}setupNavigationControls(){let e=document.createElement("div");e.className="mermaid-controls";let r=this.createButton("+",()=>this.zoom(.1)),t=this.createButton("-",()=>this.zoom(-.1)),o=this.createButton("Reset",()=>this.resetTransform());e.appendChild(t),e.appendChild(o),e.appendChild(r),this.container.appendChild(e)}createButton(e,r){let t=document.createElement("button");return t.textContent=e,t.className="mermaid-control-button",t.addEventListener("click",r),window.addCleanup(()=>t.removeEventListener("click",r)),t}onMouseDown(e){e.button===0&&(this.isDragging=!0,this.startPan={x:e.clientX-this.currentPan.x,y:e.clientY-this.currentPan.y},this.container.style.cursor="grabbing")}onMouseMove(e){this.isDragging&&(e.preventDefault(),this.currentPan={x:e.clientX-this.startPan.x,y:e.clientY-this.startPan.y},this.updateTransform())}onMouseUp(){this.isDragging=!1,this.container.style.cursor="grab"}zoom(e){let r=Math.min(Math.max(this.scale+e,this.MIN_SCALE),this.MAX_SCALE),t=this.content.getBoundingClientRect(),o=t.width/2,n=t.height/2,c=r-this.scale;this.currentPan.x-=o*c,this.currentPan.y-=n*c,this.scale=r,this.updateTransform()}updateTransform(){this.content.style.transform=`translate(${this.currentPan.x}px, ${this.currentPan.y}px) scale(${this.scale})`}resetTransform(){this.scale=1;let e=this.content.querySelector("svg");this.currentPan={x:e.getBoundingClientRect().width/2,y:e.getBoundingClientRect().height/2},this.updateTransform()}},C=["--secondary","--tertiary","--gray","--light","--lightgray","--highlight","--dark","--darkgray","--codeFont"],E;document.addEventListener("nav",async()=>{let e=document.querySelector(".center").querySelectorAll("code.mermaid");if(e.length===0)return;E||=await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.4.0/mermaid.esm.min.mjs");let r=E.default,t=new WeakMap;for(let n of e)t.set(n,n.innerText);async function o(){for(let s of e){s.removeAttribute("data-processed");let a=t.get(s);a&&(s.innerHTML=a)}let n=C.reduce((s,a)=>(s[a]=window.getComputedStyle(document.documentElement).getPropertyValue(a),s),{}),c=document.documentElement.getAttribute("saved-theme")==="dark";r.initialize({startOnLoad:!1,securityLevel:"loose",theme:c?"dark":"base",themeVariables:{fontFamily:n["--codeFont"],primaryColor:n["--light"],primaryTextColor:n["--darkgray"],primaryBorderColor:n["--tertiary"],lineColor:n["--darkgray"],secondaryColor:n["--secondary"],tertiaryColor:n["--tertiary"],clusterBkg:n["--light"],edgeLabelBackground:n["--highlight"]}}),await r.run({nodes:e})}await o(),document.addEventListener("themechange",o),window.addCleanup(()=>document.removeEventListener("themechange",o));for(let n=0;n<e.length;n++){let v=function(){let g=l.querySelector("#mermaid-space"),m=l.querySelector(".mermaid-content");if(!m)return;y(m);let w=c.querySelector("svg").cloneNode(!0);m.appendChild(w),l.classList.add("active"),g.style.cursor="grab",u=new h(g,m)},M=function(){l.classList.remove("active"),u?.cleanup(),u=null},c=e[n],s=c.parentElement,a=s.querySelector(".clipboard-button"),d=s.querySelector(".expand-button"),p=window.getComputedStyle(a),L=a.offsetWidth+parseFloat(p.marginLeft||"0")+parseFloat(p.marginRight||"0");d.style.right=`calc(${L}px + 0.3rem)`,s.prepend(d);let l=s.querySelector("#mermaid-container");if(!l)return;let u=null;d.addEventListener("click",v),f(l,M),window.addCleanup(()=>{u?.cleanup(),d.removeEventListener("click",v)})}});
+</script><script src="../../postscript.js" type="module"></script></html>
